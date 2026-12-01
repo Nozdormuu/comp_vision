@@ -1,0 +1,20 @@
+{
+  "stage": "M2",
+  "hog_lite": {
+    "input": "grayscale 64x64",
+    "cell": 8,
+    "bins": 9,
+    "orientation": "unsigned [0,180)",
+    "block": "2x2 cells, stride 1 cell",
+    "normalization": "L2 with eps",
+    "interpolation": "linear between adjacent angle bins, cyclic"
+  },
+  "linear_probe": {"C_grid": [0.1, 1, 10], "select_on": "clean-validation"},
+  "canny": {
+    "blur": "Gaussian 5x5 sigma=1 (явно до Canny)",
+    "pairs": [[50, 100], [100, 200]],
+    "apertureSize": 3,
+    "L2gradient": true
+  },
+  "notes": "HOG-lite назван так специально: без spatial interpolation и L2-Hys."
+}

@@ -1,0 +1,4 @@
+# Infrastructure tests and CPU pixel baseline; no dataset download or torch needed.
+numpy>=1.26,<3
+pillow>=10,<13
+scikit-learn>=1.4,<2

@@ -1,0 +1,32 @@
+{
+  "stage": "M4",
+  "contrastive": {
+    "loss": "symmetric NT-Xent",
+    "temperature": 0.2,
+    "projection_head": "Linear(32,32)-ReLU-Linear(32,16)",
+    "encoder": "тот же компактный CNN, что в M1",
+    "epochs": 10,
+    "batch": 16,
+    "gray_fill": 0.5
+  },
+  "positive_pairs": {
+    "shift": "два независимых сдвига +-5% с серым заполнением",
+    "brightness": "независимый множитель из [0.8,1.2]",
+    "no_aggressive_crop": true
+  },
+  "linear_probe": {"C_grid": [0.1, 1, 10], "select_on": "clean-validation"},
+  "retrieval": {
+    "metric": "macro precision@5",
+    "similarity": "cosine on L2-normalized embeddings",
+    "gallery": "train",
+    "query": "validation then test",
+    "exclude_self": true
+  },
+  "clip": {
+    "model": "openai/clip-vit-base-patch32",
+    "prompts": ["{breed}", "a photo of a {breed}", "a photo of a {breed}, a type of pet"],
+    "select_prompt_on": "validation",
+    "no_finetune": true
+  },
+  "notes": "SSL-режим у нас, не semi-supervised. Сравнение протоколов, не изолированный эффект лосса."
+}

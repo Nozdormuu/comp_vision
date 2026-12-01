@@ -1,0 +1,17 @@
+{
+  "stage": "M6",
+  "attention": {
+    "formula": "softmax(QK^T / sqrt(d_k)) V",
+    "softmax_axis": "keys",
+    "tolerance": {"atol": 1e-6, "rtol": 1e-5}
+  },
+  "patchify": {"image": 64, "patch": 8, "n_patches": 64},
+  "tests": [
+    "permutation equivariance without positional encoding",
+    "mean-pool permutation invariance",
+    "content permutation with fixed positions changes output",
+    "causal mask zeroes future"
+  ],
+  "distillation": {"logits": [4.0, 2.0, 1.0, 0.5], "temperatures": [1, 4]},
+  "notes": "Обучение ViT не требуется; предобученный ViT уже внутри CLIP."
+}

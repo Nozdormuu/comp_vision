@@ -1,0 +1,20 @@
+run_id,method,seed,split,subset_hash,transform,level,metric,value,n_sources,train_steps,train_seconds,inference_ms,notes
+M1-A,cnn-no-aug,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,clean,0,balanced_accuracy,0.4,40,,,,params=6164
+M1-B,cnn-shift-aug,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,clean,0,balanced_accuracy,0.375,40,,,,params=6164
+M2-pix,pixels64-logreg,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,clean,0,balanced_accuracy,0.35,40,,,,dim=12288
+M2-hog,hog-lite,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,clean,0,balanced_accuracy,0.475,40,,,,"dim=1764,s/img=0.0099"
+M4-clip,clip-zero-shot,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,clean,0,balanced_accuracy,0.95,40,,,,prompt=a photo of a {b}
+M4-clip,clip-zero-shot,17,test,cfbde1e6f8110bb9619f84f518221a49e67415f1dfe42cc9a15d341ad7bcb0fb,clean,0,balanced_accuracy,0.975,80,,,,prompt=a photo of a {b}
+M4,cnn-contrastive-probe,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,clean,0,balanced_accuracy,0.35,40,,,,C=10.0
+M4,cnn-contrastive-search,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,clean,0,macro_precision@5,0.26,40,,,,gallery=train
+M1-cnn,cnn-supervised,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,clean,0,balanced_accuracy,0.4,40,,,,GAP-голова
+M1-cnn,cnn-supervised,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,shift,1,balanced_accuracy,0.42500000000000004,40,,,,
+M1-cnn,cnn-supervised,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,shift,2,balanced_accuracy,0.42500000000000004,40,,,,
+M1-cnn,cnn-supervised,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,rotate,1,balanced_accuracy,0.375,40,,,,
+M1-cnn,cnn-supervised,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,rotate,2,balanced_accuracy,0.375,40,,,,
+M1-cnn,cnn-supervised,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,brightness,1,balanced_accuracy,0.35,40,,,,
+M1-cnn,cnn-supervised,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,brightness,2,balanced_accuracy,0.35,40,,,,
+M1-cnn,cnn-supervised,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,blur,1,balanced_accuracy,0.4,40,,,,
+M1-cnn,cnn-supervised,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,blur,2,balanced_accuracy,0.4,40,,,,
+M1-cnn,cnn-supervised,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,noise,1,balanced_accuracy,0.42500000000000004,40,,,,
+M1-cnn,cnn-supervised,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,noise,2,balanced_accuracy,0.42500000000000004,40,,,,

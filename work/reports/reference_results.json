@@ -1,0 +1,28 @@
+{
+  "manifest_sha256": "e5866faaa1dba532f8b36c14b21f492e4a61013a086328b95d6c1ce6899cc320",
+  "manifest_n": 240,
+  "sizes": {
+    "train": 120,
+    "validation": 40,
+    "test": 80
+  },
+  "baseline_balanced_accuracy": 0.35,
+  "m1_noaug": 0.4,
+  "m1_shiftaug": 0.375,
+  "m2_hog": 0.475,
+  "m2_pixels": 0.35,
+  "m3_ratio_inliers": 0.9719554504668058,
+  "m4_probe": 0.35,
+  "m4_search": 0.26,
+  "clip_val": 0.95,
+  "clip_test": 0.975,
+  "m5_iou": 0.909754618238615,
+  "m5_ap50": 0.9449999999999998,
+  "m9_effect_pp": -1.458333333333333,
+  "gen2d_gan_modes": 8,
+  "gen2d_ddpm_modes": 8,
+  "tolerances": {
+    "metric_abs": 0.1,
+    "pp_abs": 12.0
+  }
+}

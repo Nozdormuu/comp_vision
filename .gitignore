@@ -1,0 +1,51 @@
+# Environments and Python/Jupyter caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+.ipynb_checkpoints/
+*.egg-info/
+
+# Local editor and operating-system files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+
+# Local credentials and environment files
+.env
+.env.*
+!.env.example
+!.env.template
+
+# Downloaded datasets and model/cache artifacts
+/work/data/
+/work/checkpoints/
+/work/cache/
+/work/results/cache/
+/work/results/smoke/
+/starter/data/
+/starter/results/
+/starter/checkpoints/
+/starter/vision_lab_initial_results.zip
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.pkl
+*.joblib
+*.npz
+*.npy
+
+# Keep source notebooks, manifests, result tables/figures and starter.zip tracked.
+# Do not ignore work/results/ as a whole, or all CSV, JSON, PNG and ZIP files.

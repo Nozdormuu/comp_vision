@@ -1,0 +1,14 @@
+{
+  "stage": "M0",
+  "data": {
+    "source": "Oxford-IIIT Pet",
+    "classes": ["Abyssinian", "Bengal", "beagle", "pug"],
+    "mode": "compact",
+    "split_seed": 2026,
+    "image_size": 64,
+    "mask_ignore_label": 255
+  },
+  "expected_sizes_compact": {"train": 120, "validation": 40, "test": 80},
+  "hash_check": true,
+  "notes": "Compact даёт полный балл; test открывается только после предрегистрации M9."
+}

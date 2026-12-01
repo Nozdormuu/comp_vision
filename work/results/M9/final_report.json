@@ -1,0 +1,33 @@
+{
+  "family": "shift",
+  "seeds": [
+    17,
+    29,
+    43
+  ],
+  "epochs": 40,
+  "per_seed_effects": [
+    0.05,
+    -0.0125,
+    -0.08125
+  ],
+  "seed_effect_range": [
+    -0.08125,
+    0.05
+  ],
+  "sign_consistent": false,
+  "paired_interval": {
+    "effect": -0.01458333333333333,
+    "ci95": [
+      -0.04791666666666666,
+      0.01666666666666667
+    ],
+    "n_sources": 80,
+    "n_classes": 4,
+    "repeats": 2000,
+    "interpretation": "conditional on the trained models; image sampling only"
+  },
+  "n_sources": 80,
+  "subset_hash": "cfbde1e6f8110bb9619f84f518221a49e67415f1dfe42cc9a15d341ad7bcb0fb",
+  "note": "\u044d\u0444\u0444\u0435\u043a\u0442 B-A \u0432 \u0434\u043e\u043b\u044f\u0445; \u043f.\u043f. = *100. \u0418\u043d\u0442\u0435\u0440\u0432\u0430\u043b \u0443\u0441\u043b\u043e\u0432\u0435\u043d \u043d\u0430 \u043e\u0431\u0443\u0447\u0435\u043d\u043d\u044b\u0445 \u043c\u043e\u0434\u0435\u043b\u044f\u0445."
+}

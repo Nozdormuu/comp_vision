@@ -1,0 +1,46 @@
+{
+  "python": "3.15.2",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "packages": {
+    "numpy": "2.5.5",
+    "pillow": "13.0.0",
+    "scikit-learn": "1.9.1",
+    "scikit-image": null,
+    "torch": "2.15.0",
+    "torchvision": "0.29.2",
+    "transformers": "5.24.1",
+    "opencv-python-headless": "5.1.0.95",
+    "opencv-python": null
+  },
+  "device": "cpu",
+  "cuda_available": false,
+  "mps_available": false,
+  "import_checks": {
+    "numpy": {
+      "ok": true
+    },
+    "PIL.Image": {
+      "ok": true
+    },
+    "sklearn": {
+      "ok": true
+    },
+    "skimage": {
+      "ok": false,
+      "error": "ModuleNotFoundError: No module named 'skimage'"
+    },
+    "torch": {
+      "ok": true
+    },
+    "torchvision": {
+      "ok": true
+    },
+    "cv2": {
+      "ok": true
+    },
+    "transformers": {
+      "ok": true
+    }
+  },
+  "import_check_passed": false
+}

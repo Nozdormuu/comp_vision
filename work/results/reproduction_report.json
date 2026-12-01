@@ -1,0 +1,158 @@
+{
+  "data_root": "C:\\Users\\Danila\\Desktop\\Гордеев\\vision-lab-main\\work\\data\\oxford-iiit-pet",
+  "mode": "compact",
+  "steps_done": [
+    "baseline",
+    "m0",
+    "m1",
+    "m2",
+    "m3",
+    "m4",
+    "clip",
+    "m5",
+    "matrix",
+    "m9",
+    "gen2d",
+    "figures"
+  ],
+  "compare": [
+    {
+      "metric": "manifest_sha256",
+      "reproduced": "e5866faaa1dba532f8b36c14b21f492e4a61013a086328b95d6c1ce6899cc320",
+      "reference": "e5866faaa1dba532f8b36c14b21f492e4a61013a086328b95d6c1ce6899cc320",
+      "tolerance": "exact",
+      "ok": true,
+      "diff": ""
+    },
+    {
+      "metric": "manifest_n",
+      "reproduced": 240,
+      "reference": 240,
+      "tolerance": 0,
+      "ok": true,
+      "diff": 0.0
+    },
+    {
+      "metric": "baseline_bal_acc",
+      "reproduced": 0.35,
+      "reference": 0.35,
+      "tolerance": 0.02,
+      "ok": true,
+      "diff": 0.0
+    },
+    {
+      "metric": "m1_noaug",
+      "reproduced": 0.4,
+      "reference": 0.4,
+      "tolerance": 0.1,
+      "ok": true,
+      "diff": 0.0
+    },
+    {
+      "metric": "m1_shiftaug",
+      "reproduced": 0.375,
+      "reference": 0.375,
+      "tolerance": 0.1,
+      "ok": true,
+      "diff": 0.0
+    },
+    {
+      "metric": "m2_hog",
+      "reproduced": 0.475,
+      "reference": 0.475,
+      "tolerance": 0.02,
+      "ok": true,
+      "diff": 0.0
+    },
+    {
+      "metric": "m2_pixels",
+      "reproduced": 0.35,
+      "reference": 0.35,
+      "tolerance": 0.02,
+      "ok": true,
+      "diff": 0.0
+    },
+    {
+      "metric": "m3_ratio_inliers",
+      "reproduced": 0.9719554504668058,
+      "reference": 0.9719554504668058,
+      "tolerance": 0.02,
+      "ok": true,
+      "diff": 0.0
+    },
+    {
+      "metric": "m4_probe",
+      "reproduced": 0.35,
+      "reference": 0.35,
+      "tolerance": 0.1,
+      "ok": true,
+      "diff": 0.0
+    },
+    {
+      "metric": "m4_search",
+      "reproduced": 0.26,
+      "reference": 0.26,
+      "tolerance": 0.1,
+      "ok": true,
+      "diff": 0.0
+    },
+    {
+      "metric": "clip_val",
+      "reproduced": 0.95,
+      "reference": 0.95,
+      "tolerance": 0.02,
+      "ok": true,
+      "diff": 0.0
+    },
+    {
+      "metric": "clip_test",
+      "reproduced": 0.975,
+      "reference": 0.975,
+      "tolerance": 0.02,
+      "ok": true,
+      "diff": 0.0
+    },
+    {
+      "metric": "m5_iou",
+      "reproduced": 0.909754618238615,
+      "reference": 0.909754618238615,
+      "tolerance": 0.03,
+      "ok": true,
+      "diff": 0.0
+    },
+    {
+      "metric": "m5_ap50",
+      "reproduced": 0.9449999999999998,
+      "reference": 0.9449999999999998,
+      "tolerance": 0.03,
+      "ok": true,
+      "diff": 0.0
+    },
+    {
+      "metric": "m9_effect_pp",
+      "reproduced": -1.458333333333333,
+      "reference": -1.458333333333333,
+      "tolerance": 12.0,
+      "ok": true,
+      "diff": 0.0
+    },
+    {
+      "metric": "gen2d_gan_modes",
+      "reproduced": 8,
+      "reference": 8,
+      "tolerance": 0,
+      "ok": true,
+      "diff": 0.0
+    },
+    {
+      "metric": "gen2d_ddpm_modes",
+      "reproduced": 8,
+      "reference": 8,
+      "tolerance": 0,
+      "ok": true,
+      "diff": 0.0
+    }
+  ],
+  "all_ok": true,
+  "note": "детерминированные метрики ждём точно, обучаемые — в допуске; побитовой идентичности на другой машине не обещаем"
+}

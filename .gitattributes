@@ -1,0 +1,43 @@
+# Store and check out text with LF on every operating system.
+* text=auto eol=lf
+.gitignore text
+.gitattributes text
+.gitconfig text
+*.md text
+*.py text
+*.txt text
+*.csv text
+*.json text
+*.ipynb text
+*.yml text
+*.yaml text
+*.toml text
+*.html text
+*.css text
+*.svg text
+*.sh text
+
+# Windows command scripts need CRLF in the working tree.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary artifacts must not undergo text conversion or line-based merging.
+*.zip binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.pdf binary
+*.wav binary
+*.mp3 binary
+*.mp4 binary
+*.pt binary
+*.pth binary
+*.ckpt binary
+*.safetensors binary
+*.onnx binary
+*.pkl binary
+*.joblib binary
+*.npz binary
+*.npy binary

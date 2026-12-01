@@ -1,0 +1,27 @@
+{
+  "stage": "M1",
+  "arch": {
+    "blocks": "Conv3x3-pad1-ReLU-MaxPool2 x3",
+    "channels": [8, 16, 32],
+    "head": "GAP -> Linear(32,4)"
+  },
+  "train": {
+    "optimizer": "Adam",
+    "lr": 0.001,
+    "batch": 32,
+    "epochs": 40,
+    "seed": 17,
+    "loss": "CrossEntropyLoss on raw logits"
+  },
+  "compare": {
+    "no_augmentation": {"augment_shift": 0.0},
+    "shift_augmentation": {"augment_shift": 0.05}
+  },
+  "equivariance": {
+    "test": "conv(shift(x)) vs shift(conv(x))",
+    "shift_pixels": [2, 1],
+    "report": ["interior_max_abs_diff", "border_max_abs_diff"]
+  },
+  "checkpoint": "work/checkpoints/M1_cnn.pt",
+  "notes": "40 эпох на 120 train (4 шага/эпоху) — равный бюджет в паре; 10 эпох дают уровень константы."
+}

@@ -1,0 +1,8 @@
+-r requirements-base.txt
+matplotlib
+scikit-image
+opencv-python-headless
+torch
+torchvision
+transformers
+jupyterlab

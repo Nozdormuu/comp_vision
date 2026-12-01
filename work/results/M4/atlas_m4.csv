@@ -1,0 +1,3 @@
+run_id,method,seed,split,subset_hash,transform,level,metric,value,n_sources,train_steps,train_seconds,inference_ms,notes
+M4,cnn-contrastive-probe,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,clean,0,balanced_accuracy,0.35,40,,,,C=10.0
+M4,cnn-contrastive-search,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,clean,0,macro_precision@5,0.26,40,,,,gallery=train

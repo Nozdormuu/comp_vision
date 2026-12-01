@@ -1,0 +1,19 @@
+services:
+  vision-lab:
+    build: .
+    image: vision-lab:latest
+    volumes:
+      - pet-data:/app/work/data
+      - hf-cache:/app/.cache/huggingface
+      - torch-cache:/app/.cache/torch
+      - ./out:/app/work/results
+    environment:
+      - MPLBACKEND=Agg
+      - HF_HOME=/app/.cache/huggingface
+      - TORCH_HOME=/app/.cache/torch
+    command: ["python", "reproduce.py"]
+
+volumes:
+  pet-data:
+  hf-cache:
+  torch-cache:

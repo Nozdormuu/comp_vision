@@ -1,0 +1,31 @@
+:root { color-scheme: light; --ink:#172c3e; --muted:#506473; --accent:#166b75; --line:#cfdee2; }
+html { scroll-behavior:smooth; }
+body { max-width:1000px; margin:3rem auto; padding:0 2rem 4rem; color:var(--ink); background:#fff;
+       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; font-size:17px; line-height:1.65; }
+#title-block-header { background:#eef6f6; border-radius:12px; padding:1.5rem 2rem; margin-bottom:2rem; }
+#title-block-header h1 { margin:.3rem 0; font-size:2rem; }
+h1 { font-size:2rem; margin-top:3rem; line-height:1.25; }
+h2 { font-size:1.55rem; margin:2.5rem 0 1rem; line-height:1.35; }
+h3 { font-size:1.22rem; margin:2rem 0 .8rem; }
+p { margin:.9rem 0; }
+a { color:var(--accent); text-underline-offset:.16em; }
+strong { font-weight:650; }
+li { margin:.35rem 0; }
+nav#TOC { padding:1rem 1.5rem; background:#f7f9fa; border-radius:10px; }
+nav#TOC ul { padding-left:1.25rem; }
+nav#TOC > ul { columns:2; column-gap:2rem; }
+nav#TOC li { break-inside:avoid; font-size:.94rem; }
+table { border-collapse:collapse; width:100%; margin:1.5rem 0; font-size:.91rem; line-height:1.5; }
+th,td { padding:.65rem .75rem; border:1px solid var(--line); vertical-align:top; overflow-wrap:anywhere; }
+th { text-align:left; background:#eaf2f3; }
+tr:nth-child(even) td { background:#fafcfc; }
+code { background:#edf2f4; border-radius:3px; padding:.1rem .25rem; font-size:.9em; overflow-wrap:anywhere; }
+pre { padding:1rem; background:#f4f7f8; white-space:pre-wrap; border-radius:7px; }
+pre code { background:none; padding:0; }
+@media(max-width:720px) { body { margin:1rem auto; padding:0 1rem 2rem; font-size:16px; }
+nav#TOC > ul { columns:1; } table { display:block; overflow-x:auto; } th,td { min-width:85px; } }
+@media print { body { max-width:none; margin:0; padding:0; font-size:10.5pt; line-height:1.4; }
+  @page { size:A4; margin:17mm; } a { color:inherit; text-decoration:none; }
+  #title-block-header { padding:0; background:none; } nav#TOC { background:none; }
+  h1,h2,h3 { break-after:avoid; } table { font-size:8.5pt; } tr { break-inside:avoid; }
+  p,li { orphans:3; widows:3; } }

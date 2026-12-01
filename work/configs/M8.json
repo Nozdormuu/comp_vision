@@ -1,0 +1,24 @@
+{
+  "stage": "M8",
+  "diffusion": {
+    "T": 100,
+    "beta_schedule": "linear 1e-4 .. 0.1",
+    "net": "MLP 3->64->64->2, ReLU, linear",
+    "input": "[x_t[0], x_t[1], t/T]",
+    "loss": "MSE on epsilon",
+    "lr": 0.001,
+    "batch": 128,
+    "updates": 1000,
+    "seed": 17,
+    "reverse": "DDPM fixed posterior variance, no extra noise on last step"
+  },
+  "spectra": {
+    "images": 8,
+    "gray": 64,
+    "blur_sigma": 1.0,
+    "noise_sigma": 0.08,
+    "noise_repeats": 20,
+    "fft_norm": "power / image.size, no clipping before averaging"
+  },
+  "notes": "t=0 — чистый объект. Белый шум снижает SNR, а не режет высокие частоты."
+}

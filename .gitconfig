@@ -1,0 +1,14 @@
+# Optional repository settings; enable once using the command in README.md.
+[core]
+    # Line endings are controlled by .gitattributes.
+    autocrlf = false
+    safecrlf = warn
+    # Display Cyrillic filenames without octal escapes.
+    quotePath = false
+
+[diff]
+    algorithm = histogram
+
+[merge]
+    # Include the common ancestor in conflict markers.
+    conflictStyle = diff3

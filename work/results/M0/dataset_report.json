@@ -1,0 +1,27 @@
+{
+  "n_total": 240,
+  "sizes": {
+    "train": 120,
+    "validation": 40,
+    "test": 80
+  },
+  "batch_shapes": {
+    "images": [
+      12,
+      3,
+      64,
+      64
+    ],
+    "masks": [
+      12,
+      64,
+      64
+    ],
+    "labels": [
+      12
+    ]
+  },
+  "manifest_sha256": "e5866faaa1dba532f8b36c14b21f492e4a61013a086328b95d6c1ce6899cc320",
+  "sidecar_ok": true,
+  "subset_hash": "dc2408bbdaf22f05a00ac74dec56895363ebff5702fc307683b3fb96d9ee4430"
+}

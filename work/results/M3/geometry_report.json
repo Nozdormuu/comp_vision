@@ -1,0 +1,26 @@
+{
+  "per_method": [
+    {
+      "method": "nearest",
+      "n_pairs": 32,
+      "fail_rate": 0.0,
+      "mean_inlier_frac": 0.5617290679771215,
+      "median_pair_median_err": 0.46883191120537565
+    },
+    {
+      "method": "ratio",
+      "n_pairs": 32,
+      "fail_rate": 0.0,
+      "mean_inlier_frac": 0.9719554504668058,
+      "median_pair_median_err": 0.16811122099935819
+    },
+    {
+      "method": "ratio_ransac",
+      "n_pairs": 32,
+      "fail_rate": 0.0,
+      "mean_inlier_frac": 0.9992357578996511,
+      "median_pair_median_err": 0.16474003453191072
+    }
+  ],
+  "note": "ratio=0.75 \u0437\u0430\u043c\u043e\u0440\u043e\u0436\u0435\u043d \u043d\u0430 train-\u043f\u0430\u0440\u0430\u0445; inliers \u043f\u043e H_gt, tol=3px"
+}

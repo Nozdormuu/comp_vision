@@ -1,0 +1,10 @@
+{
+  "nms_n_candidates": 5,
+  "nms_n_kept": 2,
+  "nms_kept": [
+    0,
+    3
+  ],
+  "equivariance_agreement": 0.9834756862455726,
+  "shifted_iou_vs_gt": 0.7782004726497205
+}

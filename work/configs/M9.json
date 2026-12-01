@@ -1,0 +1,50 @@
+{
+  "stage": "M9",
+  "variant": "A",
+  "question": "Улучшает ли аугментация сдвигом полезную устойчивость при ограниченном бюджете?",
+  "conditions": {
+    "A": "обучение CNN без сдвига",
+    "B": "обучение CNN со случайным сдвигом (то же число шагов)"
+  },
+  "perturbation_family": "shift",
+  "levels": [1, 2],
+  "hypothesis": {
+    "min_distorted_gain_pp": 5,
+    "max_clean_loss_pp": 3
+  },
+  "metric": "balanced accuracy, усреднённая по двум уровням внутри фото, затем B-A по seeds",
+  "classes": ["Abyssinian", "Bengal", "beagle", "pug"],
+  "seeds": [17, 29, 43],
+  "budget": {
+    "model": "компактный CNN из M1",
+    "epochs": 40,
+    "batch": 32,
+    "optimizer": "Adam lr=1e-3",
+    "runs": 6
+  },
+  "randomness": {
+    "init_and_order": "от seed, одинаковые для пары",
+    "augmentation": "отдельный генератор, не сдвигает порядок данных"
+  },
+  "uncertainty": {
+    "method": "paired stratified bootstrap",
+    "repeats": 2000,
+    "unit": "один source_id после усреднения уровней и seeds",
+    "ci": 0.95
+  },
+  "controls": ["коллапс эмбеддингов", "утечка source_id", "проверка метрики на малом примере"],
+  "stop_rule": "CNN — до 20 минут CPU на запуск; при превышении сокращаем шаги одинаково в двух условиях",
+  "decision_rule": {
+    "support": "distorted gain >= 5 п.п. и clean loss <= 3 п.п., CI не пересекает 0 для основной метрики",
+    "against": "gain < 5 п.п. или clean loss > 3 п.п. при непересекающемся с нулём интервале",
+    "insufficient": "интервалы пересекают 0 или в классе <2 независимых фото"
+  },
+  "result": {
+    "effect_pp": -1.46,
+    "ci95_pp": [-4.79, 1.67],
+    "per_seed_pp": [5.0, -1.25, -8.13],
+    "verdict": "данные не поддерживают гипотезу; интервал пересекает ноль, знак нестабилен"
+  },
+  "exploratory": ["побочные семейства воздействий", "CLIP как референс"],
+  "frozen_test": true
+}

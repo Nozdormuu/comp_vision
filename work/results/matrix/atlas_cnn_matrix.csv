@@ -1,0 +1,12 @@
+run_id,method,seed,split,subset_hash,transform,level,metric,value,n_sources,train_steps,train_seconds,inference_ms,notes
+M1-cnn,cnn-supervised,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,clean,0,balanced_accuracy,0.4,40,,,,GAP-голова
+M1-cnn,cnn-supervised,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,shift,1,balanced_accuracy,0.42500000000000004,40,,,,
+M1-cnn,cnn-supervised,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,shift,2,balanced_accuracy,0.42500000000000004,40,,,,
+M1-cnn,cnn-supervised,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,rotate,1,balanced_accuracy,0.375,40,,,,
+M1-cnn,cnn-supervised,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,rotate,2,balanced_accuracy,0.375,40,,,,
+M1-cnn,cnn-supervised,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,brightness,1,balanced_accuracy,0.35,40,,,,
+M1-cnn,cnn-supervised,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,brightness,2,balanced_accuracy,0.35,40,,,,
+M1-cnn,cnn-supervised,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,blur,1,balanced_accuracy,0.4,40,,,,
+M1-cnn,cnn-supervised,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,blur,2,balanced_accuracy,0.4,40,,,,
+M1-cnn,cnn-supervised,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,noise,1,balanced_accuracy,0.42500000000000004,40,,,,
+M1-cnn,cnn-supervised,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,noise,2,balanced_accuracy,0.42500000000000004,40,,,,

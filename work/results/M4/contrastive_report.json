@@ -1,0 +1,7 @@
+{
+  "contrastive_probe_balanced_accuracy": 0.35,
+  "contrastive_C": 10.0,
+  "embedding_mean_coord_var": 0.01814027580032573,
+  "embedding_zero_fraction": 0.0,
+  "retrieval_macro_precision@5": 0.26
+}

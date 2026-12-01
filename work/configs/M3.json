@@ -1,0 +1,20 @@
+{
+  "stage": "M3",
+  "pairs": {
+    "images_per_class_train": 2,
+    "images_per_class_val": 2,
+    "work_major_side": 256
+  },
+  "versions": [
+    {"name": "v1", "angle_deg": 10, "scale": 0.9, "dx_frac": 0.05},
+    {"name": "v2", "angle_deg": -20, "scale": 1.1, "dx_frac": 0.10}
+  ],
+  "matching": {
+    "ratio_thresholds": [0.6, 0.75, 0.9],
+    "frozen_ratio": 0.75,
+    "ransac_px": 3.0,
+    "inlier_tol_px": 3.0
+  },
+  "methods": ["nearest", "ratio", "ratio+ransac"],
+  "notes": "ratio выбирается на train-парах и замораживается до validation."
+}

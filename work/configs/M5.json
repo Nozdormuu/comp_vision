@@ -1,0 +1,17 @@
+{
+  "stage": "M5",
+  "metrics": {
+    "iou": "half-open [x1,x2)x[y1,y2), union==0 -> 0",
+    "ap": "AP@0.5, single class 'animal', precision envelope",
+    "segmentation": "mean foreground IoU ignoring label 255",
+    "boxes": "(min_x,min_y,max_x+1,max_y+1) from foreground pixels"
+  },
+  "segmenter": {
+    "model": "lraspp_mobilenet_v3_large",
+    "weights": "LRASPP_MobileNet_V3_Large_Weights.COCO_WITH_VOC_LABELS_V1",
+    "combine": "cat+dog -> animal via weight metadata class names",
+    "confidence": "mean p(cat)+p(dog) over predicted foreground"
+  },
+  "per_class_images": {"compact": 5, "standard": 10},
+  "notes": "Это бинарная локализация вида, не четырёх пород. Модель не U-Net."
+}
