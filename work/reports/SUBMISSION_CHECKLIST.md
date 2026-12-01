@@ -27,7 +27,7 @@
 | M1 CNN | balanced acc | 0.400 (со сдвигом 0.375) |
 | M2 HOG-lite | balanced acc | 0.475 (pixels 0.35) |
 | M3 SIFT | inliers nearest→ratio→ransac | 0.56 → 0.97 → 0.999 |
-| M4 contrastive | probe / precision@5 (медиана 3 seed) | 0.45 / 0.335 |
+| M4 contrastive | probe / precision@5 (медиана 5 seed, нестабильно) | 0.40 / 0.335 |
 | M4 CLIP | val / test | 0.95 / 0.975 |
 | M5 LR-ASPP | foreground IoU / AP@0.5 | 0.91 / 0.945 (baseline 0.27) |
 | M5 NMS / эквивариантность | kept 2/5 / согласие | 0.983 |
