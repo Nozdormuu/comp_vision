@@ -341,7 +341,19 @@ def _contrastive_once(data_root, epochs, batch, lr, tau, seed):
     return model, ftr, fva
 
 
-def stage_m4(data_root, epochs=200, seeds=(17, 29, 43)):
+def _summary(values):
+    v = np.asarray(values, dtype=float)
+    return {
+        "values": [float(x) for x in v],
+        "mean": float(v.mean()),
+        "median": float(np.median(v)),
+        "std": float(v.std()),
+        "iqr": float(np.percentile(v, 75) - np.percentile(v, 25)),
+        "range": [float(v.min()), float(v.max())],
+    }
+
+
+def stage_m4(data_root, epochs=200, seeds=(17, 29, 43, 53, 61, 71, 83)):
     from m0_dataset import PetDataset
     from m4_contrastive import macro_precision_at_k, embedding_diagnostics
     from m2_hog import fit_linear_probe
@@ -363,12 +375,16 @@ def stage_m4(data_root, epochs=200, seeds=(17, 29, 43)):
         last = (probe, fva, model)
 
     probe, fva, model = last
+    probe_stats = _summary(probes)
+    prec_stats = _summary(precs)
     report = {
         "config": {"epochs": epochs, "batch": batch, "lr": lr, "tau": tau, "seeds": list(seeds)},
-        "probe_balanced_accuracy_per_seed": probes,
-        "probe_balanced_accuracy_median": float(np.median(probes)),
-        "retrieval_precision@5_per_seed": precs,
-        "retrieval_precision@5_median": float(np.median(precs)),
+        "probe_balanced_accuracy": probe_stats,
+        "probe_balanced_accuracy_median": probe_stats["median"],
+        "probe_balanced_accuracy_per_seed": probe_stats["values"],
+        "retrieval_precision@5": prec_stats,
+        "retrieval_precision@5_median": prec_stats["median"],
+        "retrieval_precision@5_per_seed": prec_stats["values"],
         "embedding_mean_coord_var": float(np.median([d["mean_coord_var"] for d in diags])),
         "embedding_zero_fraction": float(np.median([d["zero_fraction"] for d in diags])),
     }
@@ -383,9 +399,9 @@ def stage_m4(data_root, epochs=200, seeds=(17, 29, 43)):
     sh = subset_hash(r["source_id"] for r in rows if r["split"] == "validation")
     write_atlas([
         _atlas_row("cnn-contrastive-probe", report["probe_balanced_accuracy_median"], len(yva), sh,
-                   run_id="M4", notes=f"median of {len(seeds)} seeds"),
+                   run_id="M4", notes=f"median of {len(seeds)} seeds, std={probe_stats['std']:.3f}"),
         _atlas_row("cnn-contrastive-search", report["retrieval_precision@5_median"], len(yva), sh,
-                   run_id="M4", metric="macro_precision@5", notes="gallery=train, median"),
+                   run_id="M4", metric="macro_precision@5", notes=f"gallery=train, {len(seeds)} seeds"),
     ], out / "atlas_m4.csv")
     return report
 
@@ -542,7 +558,7 @@ def _eval_on_transform(model, x, y, ids, sources, kind, level, num_classes=4):
     return pred, balanced_accuracy(y, pred, num_classes)
 
 
-def stage_m9(data_root, family="shift", seeds=(17, 29, 43), epochs=40):
+def stage_m9(data_root, family="shift", seeds=(17, 29, 43, 53, 61), epochs=40):
     from protocol import paired_stratified_interval
     from m0_dataset import PetDataset
     from train_utils import set_seed
@@ -742,7 +758,8 @@ def main():
             s.add_argument("--epochs", type=int, default=40)
         if name == "m4":
             s.add_argument("--epochs", type=int, default=200)
-            s.add_argument("--seeds", type=int, nargs="+", default=[17, 29, 43])
+            s.add_argument("--seeds", type=int, nargs="+",
+                           default=[17, 29, 43, 53, 61, 71, 83])
         if name == "m5":
             s.add_argument("--per-class", type=int, default=5)
     g = sub.add_parser("gen2d")

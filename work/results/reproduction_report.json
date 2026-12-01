@@ -83,18 +83,18 @@
     {
       "metric": "m4_probe",
       "reproduced": 0.35,
-      "reference": 0.45,
+      "reference": 0.375,
       "tolerance": 0.12,
       "ok": true,
-      "diff": 0.10000000000000003
+      "diff": 0.025000000000000022
     },
     {
       "metric": "m4_search",
-      "reproduced": 0.28,
+      "reproduced": 0.30000000000000004,
       "reference": 0.335,
       "tolerance": 0.12,
       "ok": true,
-      "diff": 0.05499999999999999
+      "diff": 0.034999999999999976
     },
     {
       "metric": "clip_val",
@@ -130,11 +130,11 @@
     },
     {
       "metric": "m9_effect_pp",
-      "reproduced": -1.458333333333333,
-      "reference": -1.458333333333333,
+      "reproduced": -1.1250000000000002,
+      "reference": -1.125,
       "tolerance": 12.0,
       "ok": true,
-      "diff": 0.0
+      "diff": 2.220446049250313e-16
     },
     {
       "metric": "gen2d_gan_modes",

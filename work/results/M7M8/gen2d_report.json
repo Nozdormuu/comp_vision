@@ -7,7 +7,7 @@
   "ddpm": {
     "modes_covered": 8,
     "n_modes": 8,
-    "outside_fraction": 0.635
+    "outside_fraction": 0.642
   },
   "updates": 1000,
   "ddpm_final_alpha_bar": 0.005618761019373728

@@ -7,7 +7,7 @@
 - [x] Нет пересечений исходных объектов между частями (source_id проверяется) и настройки по test (test открыт только после предрегистрации; CLIP-шаблон выбран по validation).
 - [x] Есть восемь карточек экспериментов (M0–M8) и две карточки статей.
 - [x] Предрегистрация датирована до итогового измерения; отступления описаны отдельно (бюджет 10→40 эпох).
-- [x] Два условия M9 выполнены для трёх seeds с одинаковым бюджетом (`work/results/M9/final_report.json`).
+- [x] Два условия M9 выполнены для пяти seeds с одинаковым бюджетом (`work/results/M9/final_report.json`).
 - [x] Пообъектные предсказания позволяют восстановить таблицы и парные интервалы (`work/results/*/predictions.csv`).
 - [x] Итоговые графики собраны (`work/results/figures/`): m1_curves, m2_sobel_canny, m3_matches, m5_panels, m5_equivariance, m6_stft, m7_reconstruction, m7_prior_samples, atlas_representations, robustness_matrix, m9_effects. Split, размер набора и единица анализа указаны в соответствующих карточках и в `atlas.csv` (сами подписи графиков короткие).
 - [x] Отчёт честно описывает полученные результаты, включая отрицательный результат M9, ограничения и следующий опыт.
@@ -27,10 +27,10 @@
 | M1 CNN | balanced acc | 0.400 (со сдвигом 0.375) |
 | M2 HOG-lite | balanced acc | 0.475 (pixels 0.35) |
 | M3 SIFT | inliers nearest→ratio→ransac | 0.56 → 0.97 → 0.999 |
-| M4 contrastive | probe / precision@5 (медиана 5 seed, нестабильно) | 0.40 / 0.335 |
+| M4 contrastive | probe / precision@5 (медиана 7 seed, нестабильно) | 0.375 / 0.335 |
 | M4 CLIP | val / test | 0.95 / 0.975 |
 | M5 LR-ASPP | foreground IoU / AP@0.5 | 0.91 / 0.945 (baseline 0.27) |
 | M5 NMS / эквивариантность | kept 2/5 / согласие | 0.983 |
 | M7 VAE / PCA | recon NLL (β=0 300 эпох / PCA-8) | 2.87 / 2.07 |
 | M7/M8 2D | покрыто мод (GAN/DDPM) | 8/8 и 8/8 |
-| M9 shift-aug | эффект B−A, 95% CI | −1.5 п.п. [−4.8, +1.7] — не подтверждено |
+| M9 shift-aug | эффект B−A, 95% CI (5 seed) | −1.1 п.п. [−3.8, +1.3] — не подтверждено |
