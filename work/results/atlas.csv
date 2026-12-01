@@ -2,11 +2,11 @@ run_id,method,seed,split,subset_hash,transform,level,metric,value,n_sources,trai
 M1-A,cnn-no-aug,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,clean,0,balanced_accuracy,0.4,40,,,,params=6164
 M1-B,cnn-shift-aug,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,clean,0,balanced_accuracy,0.375,40,,,,params=6164
 M2-pix,pixels64-logreg,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,clean,0,balanced_accuracy,0.35,40,,,,dim=12288
-M2-hog,hog-lite,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,clean,0,balanced_accuracy,0.475,40,,,,"dim=1764,s/img=0.0103"
+M2-hog,hog-lite,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,clean,0,balanced_accuracy,0.475,40,,,,"dim=1764,s/img=0.0111"
 M4-clip,clip-zero-shot,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,clean,0,balanced_accuracy,0.95,40,,,,prompt=a photo of a {b}
 M4-clip,clip-zero-shot,17,test,cfbde1e6f8110bb9619f84f518221a49e67415f1dfe42cc9a15d341ad7bcb0fb,clean,0,balanced_accuracy,0.975,80,,,,prompt=a photo of a {b}
-M4,cnn-contrastive-probe,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,clean,0,balanced_accuracy,0.375,40,,,,"median of 7 seeds, std=0.059"
-M4,cnn-contrastive-search,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,clean,0,macro_precision@5,0.335,40,,,,"gallery=train, 7 seeds"
+M4,cnn-contrastive-probe,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,clean,0,balanced_accuracy,0.35,40,,,,"median of 7 seeds, std=0.062"
+M4,cnn-contrastive-search,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,clean,0,macro_precision@5,0.30000000000000004,40,,,,"gallery=train, 7 seeds"
 M1-cnn,cnn-supervised,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,clean,0,balanced_accuracy,0.4,40,,,,GAP-голова
 M1-cnn,cnn-supervised,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,shift,1,balanced_accuracy,0.42500000000000004,40,,,,
 M1-cnn,cnn-supervised,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,shift,2,balanced_accuracy,0.42500000000000004,40,,,,

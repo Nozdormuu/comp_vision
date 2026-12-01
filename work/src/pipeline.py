@@ -558,6 +558,38 @@ def _eval_on_transform(model, x, y, ids, sources, kind, level, num_classes=4):
     return pred, balanced_accuracy(y, pred, num_classes)
 
 
+def _macro_by_class(diffs, labels):
+    per = {}
+    for c in sorted(set(labels.tolist())):
+        mask = labels == c
+        per[int(c)] = float(diffs[mask].mean())
+    return per, float(np.mean(list(per.values())))
+
+
+def _cluster_bootstrap(diffs, labels, groups, repeats=2000, seed=2026):
+    import numpy as np
+    d = np.asarray(diffs, float)
+    y = np.asarray(labels)
+    g = np.asarray(groups)
+    uniq = sorted(set(g.tolist()))
+    cluster_ids = np.array(uniq, dtype=object)
+    cluster_diff = np.array([d[g == c].mean() for c in uniq])
+    cluster_lab = np.array([y[g == c][0] for c in uniq])
+    rng = np.random.default_rng(seed)
+    sampled = np.zeros(repeats)
+    for lab in sorted(set(cluster_lab.tolist())):
+        idx = np.flatnonzero(cluster_lab == lab)
+        if len(idx) < 2:
+            return None
+        draws = rng.choice(idx, size=(repeats, len(idx)), replace=True)
+        sampled += cluster_diff[draws].mean(axis=1) / len(set(cluster_lab.tolist()))
+    lo, hi = np.quantile(sampled, [0.025, 0.975])
+    eff, _ = _macro_by_class(diffs, labels)
+    return {"effect": eff, "ci95": [float(lo), float(hi)],
+            "n_clusters": len(uniq), "repeats": repeats,
+            "interpretation": "cluster bootstrap, conditional on trained models"}
+
+
 def stage_m9(data_root, family="shift", seeds=(17, 29, 43, 53, 61), epochs=40):
     from protocol import paired_stratified_interval
     from m0_dataset import PetDataset
@@ -566,45 +598,82 @@ def stage_m9(data_root, family="shift", seeds=(17, 29, 43, 53, 61), epochs=40):
     test = PetDataset(data_root, MANIFEST, "test")
     xte, _, yte, te_ids = _load_arrays(test)
     te_sources = [r["source_id"] for r in test.rows]
+    te_classes = np.array([int(r["class_id"]) for r in test.rows])
 
     subset = subset_hash(te_sources)
-    per_seed_effects = []
-    collected = {}
+    per_seed_dirty, per_seed_clean = [], []
+    dirty_by_src, clean_by_src = {}, {}
     levels = (1, 2)
     for seed in seeds:
         set_seed(seed)
-        results = {}
+        corr = {"clean": {}, "dirty": {}}
         for cond, aug in (("A", 0.0), ("B", 0.05)):
             res = _train_classifier(data_root, epochs=epochs, augment_shift=aug, seed=seed)
             model = res["encoder"]
-            corr = np.zeros((len(yte), len(levels)))
+            # clean: среднее по изображению без воздействия
+            pc, _ = _eval_on_transform(model, xte, yte, te_ids, te_sources,
+                                       family, 0)
+            corr["clean"][cond] = (pc == yte).astype(float)
+            # distorted: среднее по двум уровням внутри фото (§7.2)
+            cd = np.zeros((len(yte), len(levels)))
             for li, level in enumerate(levels):
-                pred, _ = _eval_on_transform(model, xte, yte, te_ids, te_sources,
-                                             family, level)
-                corr[:, li] = (pred == yte).astype(float)
-            results[cond] = corr.mean(axis=1)
-        diff = results["B"] - results["A"]
-        per_seed_effects.append(float(diff.mean()))
-        for sid, d in zip(te_sources, diff):
-            collected.setdefault(sid, []).append(d)
+                pd, _ = _eval_on_transform(model, xte, yte, te_ids, te_sources,
+                                           family, level)
+                cd[:, li] = (pd == yte).astype(float)
+            corr["dirty"][cond] = cd.mean(axis=1)
 
-    sources = list(collected.keys())
-    diffs = np.array([np.mean(collected[s]) for s in sources])
+        dd = corr["dirty"]["B"] - corr["dirty"]["A"]
+        dc = corr["clean"]["B"] - corr["clean"]["A"]
+        per_seed_dirty.append(float(dd.mean()))
+        per_seed_clean.append(float(dc.mean()))
+        for sid, x in zip(te_sources, dd):
+            dirty_by_src.setdefault(sid, []).append(x)
+        for sid, x in zip(te_sources, dc):
+            clean_by_src.setdefault(sid, []).append(x)
+
+    sources = list(dirty_by_src.keys())
+    diff_dirty = np.array([np.mean(dirty_by_src[s]) for s in sources])
+    diff_clean = np.array([np.mean(clean_by_src[s]) for s in sources])
     src_to_label = {}
     for r in test.rows:
         src_to_label[r["source_id"]] = int(r["class_id"])
     labels = np.array([src_to_label[s] for s in sources])
 
-    ci = None
-    if all((labels == c).sum() >= 2 for c in set(labels.tolist())):
+    def interval(diffs):
+        if not all((labels == c).sum() >= 2 for c in set(labels.tolist())):
+            return None, "недостаточно данных: в классе < 2 независимых фото"
         ci = paired_stratified_interval(diffs, labels, sources, repeats=2000, seed=2026)
+        return ci, None
+
+    ci_dirty, err_dirty = interval(diff_dirty)
+    ci_clean, err_clean = interval(diff_clean)
+
+    # cluster bootstrap по source_id (у нас source_id==image_id, поэтому кластеров нет —
+    # проверяем и фиксируем это честно, оставляя стратифицированный интервал основным).
+    groups = te_sources
+    n_clusters = len(set(groups))
+    cluster = _cluster_bootstrap(diff_dirty, labels, groups, seed=2026) \
+        if n_clusters < len(sources) else None
+
+    macro_dirty, macro_dirty_eff = _macro_by_class(diff_dirty, labels)
+    macro_clean, macro_clean_eff = _macro_by_class(diff_clean, labels)
 
     report = {
         "family": family, "seeds": list(seeds), "epochs": epochs,
-        "per_seed_effects": per_seed_effects,
-        "seed_effect_range": [min(per_seed_effects), max(per_seed_effects)],
-        "sign_consistent": len(set(np.sign(per_seed_effects).tolist())) == 1,
-        "paired_interval": ci,
+        "primary_metric": "paired B-A on distorted (both levels averaged within photo), macro over classes",
+        "per_seed_effects_distorted": per_seed_dirty,
+        "per_seed_effects_clean": per_seed_clean,
+        "seed_effect_range_distorted": [min(per_seed_dirty), max(per_seed_dirty)],
+        "sign_consistent_distorted": len(set(np.sign(per_seed_dirty).tolist())) == 1,
+        "paired_interval_distorted": ci_dirty,
+        "paired_interval_clean": ci_clean,
+        "macro_effect_per_class_distorted": macro_dirty,
+        "macro_effect_per_class_clean": macro_clean,
+        "macro_effect_distorted": macro_dirty_eff,
+        "macro_effect_clean": macro_clean_eff,
+        "insufficient_data_note": err_dirty or err_clean,
+        "cluster_bootstrap": cluster,
+        "has_clusters": bool(n_clusters < len(sources)),
         "n_sources": len(sources),
         "subset_hash": subset,
         "note": "эффект B-A в долях; п.п. = *100. Интервал условен на обученных моделях.",

@@ -266,7 +266,8 @@ def compare(reference_path, only_steps=None):
     add("m5_ap50", m5["ap50_pred"], ref["m5_ap50"], 0.03)
 
     m9 = json.loads((R / "M9" / "final_report.json").read_text(encoding="utf-8"))
-    add("m9_effect_pp", m9["paired_interval"]["effect"] * 100, ref["m9_effect_pp"], 12.0)
+    m9_int = m9.get("paired_interval_distorted", m9.get("paired_interval"))
+    add("m9_effect_pp", m9_int["effect"] * 100, ref["m9_effect_pp"], 12.0)
 
     g2 = json.loads((R / "M7M8" / "gen2d_report.json").read_text(encoding="utf-8"))
     add("gen2d_gan_modes", g2["gan"]["modes_covered"], ref["gen2d_gan_modes"], 0)

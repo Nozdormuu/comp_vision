@@ -377,8 +377,8 @@ def result_figures():
     fig.savefig(FIGS / "robustness_matrix.png", dpi=130); plt.close(fig)
 
     m9 = json.loads((R / "M9" / "final_report.json").read_text(encoding="utf-8"))
-    eff = [e * 100 for e in m9["per_seed_effects"]]
-    ci = m9["paired_interval"]["ci95"]
+    eff = [e * 100 for e in m9.get("per_seed_effects_distorted", m9["per_seed_effects"])]
+    ci = m9.get("paired_interval_distorted", m9["paired_interval"])["ci95"]
     fig, ax = plt.subplots(figsize=(7, 3.5))
     ax.bar([str(s) for s in m9["seeds"]], eff, color=["#4C72B0"] * len(eff))
     ax.axhline(0, color="k", lw=1)

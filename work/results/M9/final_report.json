@@ -8,19 +8,27 @@
     61
   ],
   "epochs": 40,
-  "per_seed_effects": [
+  "primary_metric": "paired B-A on distorted (both levels averaged within photo), macro over classes",
+  "per_seed_effects_distorted": [
     0.05,
     -0.0125,
     -0.08125,
     -0.0125,
     0.0
   ],
-  "seed_effect_range": [
+  "per_seed_effects_clean": [
+    0.05,
+    -0.05,
+    -0.0875,
+    -0.025,
+    -0.0125
+  ],
+  "seed_effect_range_distorted": [
     -0.08125,
     0.05
   ],
-  "sign_consistent": false,
-  "paired_interval": {
+  "sign_consistent_distorted": false,
+  "paired_interval_distorted": {
     "effect": -0.011250000000000001,
     "ci95": [
       -0.037500000000000006,
@@ -31,6 +39,34 @@
     "repeats": 2000,
     "interpretation": "conditional on the trained models; image sampling only"
   },
+  "paired_interval_clean": {
+    "effect": -0.025,
+    "ci95": [
+      -0.055,
+      6.24999999996606e-05
+    ],
+    "n_sources": 80,
+    "n_classes": 4,
+    "repeats": 2000,
+    "interpretation": "conditional on the trained models; image sampling only"
+  },
+  "macro_effect_per_class_distorted": {
+    "0": 0.030000000000000006,
+    "1": -0.04,
+    "2": 0.025,
+    "3": -0.06000000000000001
+  },
+  "macro_effect_per_class_clean": {
+    "0": 0.0,
+    "1": -0.06,
+    "2": 0.030000000000000006,
+    "3": -0.07
+  },
+  "macro_effect_distorted": -0.011250000000000001,
+  "macro_effect_clean": -0.025,
+  "insufficient_data_note": null,
+  "cluster_bootstrap": null,
+  "has_clusters": false,
   "n_sources": 80,
   "subset_hash": "cfbde1e6f8110bb9619f84f518221a49e67415f1dfe42cc9a15d341ad7bcb0fb",
   "note": "\u044d\u0444\u0444\u0435\u043a\u0442 B-A \u0432 \u0434\u043e\u043b\u044f\u0445; \u043f.\u043f. = *100. \u0418\u043d\u0442\u0435\u0440\u0432\u0430\u043b \u0443\u0441\u043b\u043e\u0432\u0435\u043d \u043d\u0430 \u043e\u0431\u0443\u0447\u0435\u043d\u043d\u044b\u0445 \u043c\u043e\u0434\u0435\u043b\u044f\u0445."
