@@ -1,0 +1,56 @@
+run_id,method,seed,split,subset_hash,transform,level,metric,value,n_sources,train_steps,train_seconds,inference_ms,notes
+atlas,pixels64-logreg,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,clean,0,balanced_accuracy,0.35,40,,,,
+atlas,pixels64-logreg,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,shift,1,balanced_accuracy,0.35,40,,,,delta_pp=0.00
+atlas,pixels64-logreg,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,shift,2,balanced_accuracy,0.375,40,,,,delta_pp=2.50
+atlas,pixels64-logreg,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,rotate,1,balanced_accuracy,0.35,40,,,,delta_pp=0.00
+atlas,pixels64-logreg,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,rotate,2,balanced_accuracy,0.35,40,,,,delta_pp=0.00
+atlas,pixels64-logreg,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,brightness,1,balanced_accuracy,0.4,40,,,,delta_pp=5.00
+atlas,pixels64-logreg,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,brightness,2,balanced_accuracy,0.3,40,,,,delta_pp=-5.00
+atlas,pixels64-logreg,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,blur,1,balanced_accuracy,0.35,40,,,,delta_pp=0.00
+atlas,pixels64-logreg,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,blur,2,balanced_accuracy,0.375,40,,,,delta_pp=2.50
+atlas,pixels64-logreg,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,noise,1,balanced_accuracy,0.35,40,,,,delta_pp=0.00
+atlas,pixels64-logreg,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,noise,2,balanced_accuracy,0.375,40,,,,delta_pp=2.50
+atlas,hog-lite,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,clean,0,balanced_accuracy,0.475,40,,,,
+atlas,hog-lite,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,shift,1,balanced_accuracy,0.575,40,,,,delta_pp=10.00
+atlas,hog-lite,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,shift,2,balanced_accuracy,0.4,40,,,,delta_pp=-7.50
+atlas,hog-lite,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,rotate,1,balanced_accuracy,0.5249999999999999,40,,,,delta_pp=5.00
+atlas,hog-lite,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,rotate,2,balanced_accuracy,0.45,40,,,,delta_pp=-2.50
+atlas,hog-lite,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,brightness,1,balanced_accuracy,0.475,40,,,,delta_pp=0.00
+atlas,hog-lite,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,brightness,2,balanced_accuracy,0.475,40,,,,delta_pp=0.00
+atlas,hog-lite,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,blur,1,balanced_accuracy,0.475,40,,,,delta_pp=0.00
+atlas,hog-lite,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,blur,2,balanced_accuracy,0.4,40,,,,delta_pp=-7.50
+atlas,hog-lite,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,noise,1,balanced_accuracy,0.475,40,,,,delta_pp=0.00
+atlas,hog-lite,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,noise,2,balanced_accuracy,0.45,40,,,,delta_pp=-2.50
+atlas,cnn-supervised,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,clean,0,balanced_accuracy,0.4,40,,,,
+atlas,cnn-supervised,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,shift,1,balanced_accuracy,0.42500000000000004,40,,,,delta_pp=2.50
+atlas,cnn-supervised,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,shift,2,balanced_accuracy,0.42500000000000004,40,,,,delta_pp=2.50
+atlas,cnn-supervised,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,rotate,1,balanced_accuracy,0.375,40,,,,delta_pp=-2.50
+atlas,cnn-supervised,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,rotate,2,balanced_accuracy,0.375,40,,,,delta_pp=-2.50
+atlas,cnn-supervised,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,brightness,1,balanced_accuracy,0.35,40,,,,delta_pp=-5.00
+atlas,cnn-supervised,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,brightness,2,balanced_accuracy,0.35,40,,,,delta_pp=-5.00
+atlas,cnn-supervised,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,blur,1,balanced_accuracy,0.4,40,,,,delta_pp=0.00
+atlas,cnn-supervised,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,blur,2,balanced_accuracy,0.4,40,,,,delta_pp=0.00
+atlas,cnn-supervised,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,noise,1,balanced_accuracy,0.42500000000000004,40,,,,delta_pp=2.50
+atlas,cnn-supervised,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,noise,2,balanced_accuracy,0.42500000000000004,40,,,,delta_pp=2.50
+atlas,cnn-contrastive-probe,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,clean,0,balanced_accuracy,0.45,40,,,,
+atlas,cnn-contrastive-probe,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,shift,1,balanced_accuracy,0.47500000000000003,40,,,,delta_pp=2.50
+atlas,cnn-contrastive-probe,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,shift,2,balanced_accuracy,0.375,40,,,,delta_pp=-7.50
+atlas,cnn-contrastive-probe,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,rotate,1,balanced_accuracy,0.42500000000000004,40,,,,delta_pp=-2.50
+atlas,cnn-contrastive-probe,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,rotate,2,balanced_accuracy,0.45,40,,,,delta_pp=0.00
+atlas,cnn-contrastive-probe,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,brightness,1,balanced_accuracy,0.45,40,,,,delta_pp=0.00
+atlas,cnn-contrastive-probe,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,brightness,2,balanced_accuracy,0.475,40,,,,delta_pp=2.50
+atlas,cnn-contrastive-probe,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,blur,1,balanced_accuracy,0.47500000000000003,40,,,,delta_pp=2.50
+atlas,cnn-contrastive-probe,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,blur,2,balanced_accuracy,0.42500000000000004,40,,,,delta_pp=-2.50
+atlas,cnn-contrastive-probe,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,noise,1,balanced_accuracy,0.45,40,,,,delta_pp=0.00
+atlas,cnn-contrastive-probe,17,validation,3548946223622e431a6516c2f9d39ee5a63662e13e306cceec9a596406cd8b4a,noise,2,balanced_accuracy,0.425,40,,,,delta_pp=-2.50
+atlas-clip,clip-zero-shot,17,validation,f0850b8008f4a524eac9f26208de2733b8efc9fb402b17f4451ae14d63ad16bd,clean,0,balanced_accuracy,0.95,20,,,,subset 5/class
+atlas-clip,clip-zero-shot,17,validation,f0850b8008f4a524eac9f26208de2733b8efc9fb402b17f4451ae14d63ad16bd,shift,1,balanced_accuracy,0.9,20,,,,"subset 5/class, delta_pp=-5.00"
+atlas-clip,clip-zero-shot,17,validation,f0850b8008f4a524eac9f26208de2733b8efc9fb402b17f4451ae14d63ad16bd,shift,2,balanced_accuracy,0.95,20,,,,"subset 5/class, delta_pp=0.00"
+atlas-clip,clip-zero-shot,17,validation,f0850b8008f4a524eac9f26208de2733b8efc9fb402b17f4451ae14d63ad16bd,rotate,1,balanced_accuracy,0.9,20,,,,"subset 5/class, delta_pp=-5.00"
+atlas-clip,clip-zero-shot,17,validation,f0850b8008f4a524eac9f26208de2733b8efc9fb402b17f4451ae14d63ad16bd,rotate,2,balanced_accuracy,0.9,20,,,,"subset 5/class, delta_pp=-5.00"
+atlas-clip,clip-zero-shot,17,validation,f0850b8008f4a524eac9f26208de2733b8efc9fb402b17f4451ae14d63ad16bd,brightness,1,balanced_accuracy,0.95,20,,,,"subset 5/class, delta_pp=0.00"
+atlas-clip,clip-zero-shot,17,validation,f0850b8008f4a524eac9f26208de2733b8efc9fb402b17f4451ae14d63ad16bd,brightness,2,balanced_accuracy,0.95,20,,,,"subset 5/class, delta_pp=0.00"
+atlas-clip,clip-zero-shot,17,validation,f0850b8008f4a524eac9f26208de2733b8efc9fb402b17f4451ae14d63ad16bd,blur,1,balanced_accuracy,0.9,20,,,,"subset 5/class, delta_pp=-5.00"
+atlas-clip,clip-zero-shot,17,validation,f0850b8008f4a524eac9f26208de2733b8efc9fb402b17f4451ae14d63ad16bd,blur,2,balanced_accuracy,0.75,20,,,,"subset 5/class, delta_pp=-20.00"
+atlas-clip,clip-zero-shot,17,validation,f0850b8008f4a524eac9f26208de2733b8efc9fb402b17f4451ae14d63ad16bd,noise,1,balanced_accuracy,0.95,20,,,,"subset 5/class, delta_pp=0.00"
+atlas-clip,clip-zero-shot,17,validation,f0850b8008f4a524eac9f26208de2733b8efc9fb402b17f4451ae14d63ad16bd,noise,2,balanced_accuracy,0.9,20,,,,"subset 5/class, delta_pp=-5.00"

@@ -25,10 +25,6 @@
     "sklearn": {
       "ok": true
     },
-    "skimage": {
-      "ok": false,
-      "error": "ModuleNotFoundError: No module named 'skimage'"
-    },
     "torch": {
       "ok": true
     },
@@ -40,7 +36,12 @@
     },
     "transformers": {
       "ok": true
+    },
+    "skimage": {
+      "ok": false,
+      "optional": true,
+      "error": "ModuleNotFoundError: No module named 'skimage'"
     }
   },
-  "import_check_passed": false
+  "import_check_passed": true
 }

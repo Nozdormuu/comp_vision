@@ -28,12 +28,15 @@ def report(check_imports=False):
     if check_imports:
         # Distribution metadata alone cannot detect incompatible binary wheels
         # or lazy-import failures. No weights or datasets are downloaded here.
-        checks = {"numpy": (), "PIL.Image": (), "sklearn": (),
-                  "skimage": (), "torch": (), "torchvision": (),
-                  "cv2": ("SIFT_create",),
-                  "transformers": ("CLIPModel", "CLIPProcessor")}
+        # skimage is optional for this project (SIFT/Canny come from cv2); it only
+        # warns when a wheel for the interpreter is unavailable.
+        required = {"numpy": (), "PIL.Image": (), "sklearn": (),
+                    "torch": (), "torchvision": (),
+                    "cv2": ("SIFT_create",),
+                    "transformers": ("CLIPModel", "CLIPProcessor")}
+        optional = {"skimage": ()}
         result["import_checks"] = {}
-        for module_name, attributes in checks.items():
+        for module_name, attributes in {**required, **optional}.items():
             try:
                 module = importlib.import_module(module_name)
                 for name in attributes:
@@ -41,9 +44,11 @@ def report(check_imports=False):
                 result["import_checks"][module_name] = {"ok": True}
             except Exception as exc:
                 result["import_checks"][module_name] = {
-                    "ok": False, "error": f"{type(exc).__name__}: {exc}"}
+                    "ok": False, "optional": module_name in optional,
+                    "error": f"{type(exc).__name__}: {exc}"}
         result["import_check_passed"] = all(
-            check["ok"] for check in result["import_checks"].values())
+            check["ok"] for name, check in result["import_checks"].items()
+            if name in required)
     return result
 
 

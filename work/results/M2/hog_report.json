@@ -8,7 +8,7 @@
     "dim": 1764,
     "C": 0.1,
     "val_balanced_accuracy": 0.475,
-    "extract_seconds_total": 1.3019506999989972,
-    "extract_seconds_per_image": 0.01084958916665831
+    "extract_seconds_total": 1.2120625999523327,
+    "extract_seconds_per_image": 0.010100521666269438
   }
 }

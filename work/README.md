@@ -40,6 +40,7 @@ docker run --rm -v "$PWD/out/results:/app/work/results" \
 ## Что где лежит
 
 - `src/` — реализация этапов. Один файл на тему:
+  - `interface.py` — обязательный интерфейс `classify(image)`, `retrieve(image, k=5)`, `localize(image)`; каждая функция возвращает метод и ограничения.
   - `common.py` — чтение manifest, хеши, `subset_hash`.
   - `m0_dataset.py` — Dataset по строкам manifest, trimap → бинарная маска.
   - `m0_perturbations.py` — пять семейств воздействий (§3.2), детерминированный seed, замена/стирание фона.
@@ -53,9 +54,9 @@ docker run --rm -v "$PWD/out/results:/app/work/results" \
   - `m8_diffusion.py` — прямой/обратный DDPM, моменты, сеть epsilon, радиальный спектр.
   - `train_utils.py` — seed, батчи, метрики, время инференса.
   - `synth_pet.py` — синтетический набор в раскладке Pet (для проверки конвейера без скачивания).
-  - `pipeline.py` — драйвер этапов M0/M1/M2/M4, 2D-стенд M7/M8 и полное демо.
+  - `pipeline.py` — драйвер этапов M0/M1/M2/M3/M4/M5/M6/M9, атлас и 2D-стенд M7/M8, полное демо.
 - `configs/` — параметры запусков `M0..M9.json`.
-- `notebooks/` — место под ноутбуки этапов (выносят код из `src/`).
+- `notebooks/` — ноутбуки этапов. `interface_demo.ipynb` запускает `classify/retrieve/localize`.
 - `manifests/` — `manifest.csv` и `manifest.json` (sidecar с хешем).
 - `reports/` — паспорт данных, карточки экспериментов M0–M8, предрегистрация M9, две карточки статей, журнал ИИ, рецензия, отчёт.
 - `tests/` — `test_stages.py`: проверки свойств учебных функций (запускаются без датасета).
@@ -88,8 +89,9 @@ python work/src/pipeline.py m3     --data-root work/data/oxford-iiit-pet   # SIF
 python work/src/pipeline.py m4     --data-root work/data/oxford-iiit-pet   # контрастивный
 python work/src/pipeline.py clip   --data-root work/data/oxford-iiit-pet   # CLIP zero-shot
 python work/src/pipeline.py m5     --data-root work/data/oxford-iiit-pet   # LR-ASPP
-python work/src/pipeline.py matrix --data-root work/data/oxford-iiit-pet   # 5 воздействий
-python work/src/pipeline.py m9     --data-root work/data/oxford-iiit-pet   # финал, 3 seed
+python work/src/pipeline.py matrix --data-root work/data/oxford-iiit-pet   # 5 воздействий (CNN)
+python work/src/pipeline.py atlas  --data-root work/data/oxford-iiit-pet   # 5 представлений × 5 воздействий
+python work/src/pipeline.py m9     --data-root work/data/oxford-iiit-pet   # финал, 5 seed
 python work/src/pipeline.py gen2d  --updates 1000                          # GAN/DDPM
 python work/src/make_figures.py    --data-root work/data/oxford-iiit-pet   # все панели/кривые
 ```
@@ -97,9 +99,9 @@ python work/src/make_figures.py    --data-root work/data/oxford-iiit-pet   # в�
 Результаты уже посчитаны и лежат в `work/results/` (см. `atlas.csv`, `M*/`). Визуальные
 артефакты — в `work/results/figures/`: `m1_curves`, `m2_sobel_canny`, `m3_matches`,
 `m5_panels`, `m5_equivariance`, `m6_stft`, `m7_reconstruction`, `m7_prior_samples`,
-`atlas_representations`, `robustness_matrix`, `m9_effects`. CLIP читается из локального
-кэша (`local_files_only`), потому что SSL к HuggingFace на этой машине нестабилен; веса
-предварительно скачиваются `huggingface_hub`.
+`atlas_representations`, `atlas_matrix` (5×5), `robustness_matrix`, `m9_effects`. CLIP читается
+из локального кэша (`local_files_only`), потому что SSL к HuggingFace на этой машине нестабилен;
+веса предварительно скачиваются `huggingface_hub`.
 
 ## Фактические результаты (compact, validation)
 
@@ -108,12 +110,17 @@ python work/src/make_figures.py    --data-root work/data/oxford-iiit-pet   # в�
 | constant / pixels16 | 0.25 / 0.35 | контроль и baseline |
 | HOG-lite | 0.475 | признак 1764 |
 | supervised CNN | 0.400 | 40 эпох |
-| contrastive CNN | 0.350 (поиск 0.26) | коллапса нет |
+| contrastive CNN | 0.375 (поиск 0.335) | медиана 7 seed, коллапса нет |
 | CLIP zero-shot | 0.95 val / 0.975 test | шаблон по validation |
 
-Локализация LR-ASPP: foreground IoU 0.91, AP@0.5 0.945 (baseline 0.27). Геометрия SIFT:
-inliers 0.56 → 0.97 → 0.999 (nearest → ratio → ratio+RANSAC). M9: эффект сдвиг-аугментации
-−1.5 п.п., CI [−4.8, +1.7] — гипотеза **не подтверждена** (отрицательный результат).
+Локализация LR-ASPP: foreground IoU 0.91, AP@0.5 0.945 (baseline 0.27). Геометрия SIFT
+(validation-eval, ratio=0.6 выбран на train-стенде): inliers 0.56 → 0.997 → 1.0
+(nearest → ratio → ratio+RANSAC). M9 (5 seed, eligible-набор с правилом `cropped_object`,
+исключено 3.1% уровней): эффект сдвиг-аугментации −1.5 п.п., CI [−3.4, +0.3]; на полном
+test −1.5 п.п., CI [−3.4, +0.3] — гипотеза **не подтверждена** (отрицательный
+результат). Полная матрица 5 представлений × 5 воздействий (clean + 2 уровня × 5 семейств) —
+`work/results/matrix/atlas_robustness.json` и `atlas_representations.csv`; для CLIP — фиксированная
+подвыборка 5 фото на класс, остальные на полном validation.
 
 ## Демонстрационный прогон без скачивания
 

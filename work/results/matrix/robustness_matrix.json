@@ -2,66 +2,88 @@
   {
     "transform": "clean",
     "level": 0,
-    "balanced_accuracy": 0.4
+    "balanced_accuracy": 0.4,
+    "balanced_accuracy_full": 0.4,
+    "n_excluded": 0
   },
   {
     "transform": "shift",
     "level": 1,
     "balanced_accuracy": 0.42500000000000004,
+    "balanced_accuracy_full": 0.42500000000000004,
+    "n_excluded": 0,
     "delta_pp": 2.500000000000002
   },
   {
     "transform": "shift",
     "level": 2,
     "balanced_accuracy": 0.42500000000000004,
+    "balanced_accuracy_full": 0.42500000000000004,
+    "n_excluded": 0,
     "delta_pp": 2.500000000000002
   },
   {
     "transform": "rotate",
     "level": 1,
     "balanced_accuracy": 0.375,
+    "balanced_accuracy_full": 0.375,
+    "n_excluded": 0,
     "delta_pp": -2.500000000000002
   },
   {
     "transform": "rotate",
     "level": 2,
     "balanced_accuracy": 0.375,
+    "balanced_accuracy_full": 0.375,
+    "n_excluded": 0,
     "delta_pp": -2.500000000000002
   },
   {
     "transform": "brightness",
     "level": 1,
     "balanced_accuracy": 0.35,
+    "balanced_accuracy_full": 0.35,
+    "n_excluded": 0,
     "delta_pp": -5.000000000000004
   },
   {
     "transform": "brightness",
     "level": 2,
     "balanced_accuracy": 0.35,
+    "balanced_accuracy_full": 0.35,
+    "n_excluded": 0,
     "delta_pp": -5.000000000000004
   },
   {
     "transform": "blur",
     "level": 1,
     "balanced_accuracy": 0.4,
+    "balanced_accuracy_full": 0.4,
+    "n_excluded": 0,
     "delta_pp": 0.0
   },
   {
     "transform": "blur",
     "level": 2,
     "balanced_accuracy": 0.4,
+    "balanced_accuracy_full": 0.4,
+    "n_excluded": 0,
     "delta_pp": 0.0
   },
   {
     "transform": "noise",
     "level": 1,
     "balanced_accuracy": 0.42500000000000004,
+    "balanced_accuracy_full": 0.42500000000000004,
+    "n_excluded": 0,
     "delta_pp": 2.500000000000002
   },
   {
     "transform": "noise",
     "level": 2,
     "balanced_accuracy": 0.42500000000000004,
+    "balanced_accuracy_full": 0.42500000000000004,
+    "n_excluded": 0,
     "delta_pp": 2.500000000000002
   }
 ]

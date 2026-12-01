@@ -11,6 +11,8 @@ LEVELS = {
     "noise": (0.03, 0.08),
 }
 
+GEOMETRIC = ("shift", "rotate")
+
 FILL = 0.5
 
 
@@ -116,6 +118,27 @@ def foreground_preserved(mask_before, mask_after):
 
 def is_cropped(preserved, tol=0.10):
     return bool(preserved < (1.0 - tol))
+
+
+def level_eligible(mask, image_id, kind, level, tol=0.10):
+    """Foreground-retention rule for geometric transforms (§3.2).
+
+    A shift/rotate can push part of the animal behind the frame border; if more
+    than ``tol`` of the foreground area is lost the sample is flagged
+    ``cropped_object`` and dropped from the label-preserving geometry metric.
+    Colour/blur/noise never move the object, so they are always eligible.
+    """
+    if kind not in GEOMETRIC or level == 0:
+        return True
+    before = np.asarray(mask) == 1
+    if kind == "shift":
+        after = shift(before.astype(np.float64),
+                      LEVELS[kind][level - 1], fill=0.0) > 0.5
+    else:
+        after = rotate(before.astype(np.float64),
+                       LEVELS[kind][level - 1], fill=0.0) > 0.5
+    preserved = foreground_preserved(before, after.astype(np.uint8))
+    return not is_cropped(preserved, tol=tol)
 
 
 def replace_background(image, mask, fill=FILL):

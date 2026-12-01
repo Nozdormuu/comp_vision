@@ -5,23 +5,33 @@
     "hidden": 64,
     "latent": 8,
     "optimizer": "Adam",
-    "lr": 0.001,
+    "lr": 0.002,
     "batch": 32,
-    "epochs": 15,
+    "epochs": 300,
     "seed": 17,
     "loss": "0.5*sum((x-x_hat)^2) + beta*KL, mean over batch",
-    "betas": [0.0, 1.0]
+    "betas": [
+      0.0,
+      1.0
+    ]
   },
-  "pca": {"n_components": 8, "library": "sklearn PCA"},
+  "pca": {
+    "n_components": 8,
+    "library": "sklearn PCA"
+  },
   "gan": {
     "z_dim": 2,
     "arch": "G 2->64->64->2, D 2->64->64->1, LeakyReLU, линейный выход G",
     "loss": "non-saturating BCEWithLogits",
     "lr": 0.001,
     "batch": 128,
-    "updates": 500,
+    "updates": 1000,
     "seed": 17
   },
-  "modes": {"radius": 0.3, "min_points": 10, "n_samples": 1000},
+  "modes": {
+    "radius": 0.3,
+    "min_points": 10,
+    "n_samples": 1000
+  },
   "notes": "beta=0 сохраняет стохастический энкодер — не путать с обычным AE."
 }

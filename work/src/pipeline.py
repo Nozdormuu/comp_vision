@@ -101,7 +101,7 @@ def _train_classifier(data_root, epochs=40, augment_shift=0.0, seed=17):
     from m0_dataset import PetDataset
     from m1_conv import CnnClassifier, count_parameters
     from train_utils import make_loader, set_seed, balanced_accuracy
-    from m0_perturbations import shift as shift_fn
+    from m4_contrastive import random_shift
 
     set_seed(seed)
     train = PetDataset(data_root, MANIFEST, "train")
@@ -111,12 +111,16 @@ def _train_classifier(data_root, epochs=40, augment_shift=0.0, seed=17):
 
     model = CnnClassifier(num_classes=4)
 
+    # Separate augmentation generator (§M1/§M9): a random shift per image that
+    # must not perturb the data order created from ``seed`` above.
+    aug_rng = np.random.default_rng(seed + 7919)
+
     def augment(batch):
         if augment_shift <= 0:
             return batch
         arr = batch.numpy()
-        out = np.stack([shift_fn(im, augment_shift) for im in arr]).astype(np.float32)
-        return torch.as_tensor(out)
+        out = np.stack([random_shift(im, augment_shift, aug_rng) for im in arr])
+        return torch.as_tensor(out.astype(np.float32))
 
     import torch.nn as nn
     opt = torch.optim.Adam(model.parameters(), lr=1e-3)
@@ -146,7 +150,7 @@ def _train_classifier(data_root, epochs=40, augment_shift=0.0, seed=17):
     return {"history": history, "val_balanced_accuracy": acc,
             "n_params": count_parameters(model), "encoder": model,
             "pred": pred, "yva": yva, "val_ids": [r["image_id"] for r in val.rows],
-            "val_sources": [r["source_id"] for r in val.rows]}
+            "val_sources": [r["source_id"] for r in val.rows], "optimizer": opt}
 
 
 def _prediction_rows(y_true, y_pred, image_ids, source_ids, method, run_id, seed=17,
@@ -168,6 +172,23 @@ def _atlas_row(method, value, n_sources, subset_hash_value, split="validation",
             "metric": metric, "value": value, "n_sources": n_sources,
             "train_steps": train_steps, "train_seconds": train_seconds,
             "inference_ms": inference_ms, "notes": notes}
+
+
+def _save_checkpoint(result, path, epochs, augment_shift, seed):
+    import torch
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    model = result["encoder"]
+    torch.save({
+        "encoder_state": model.encoder.state_dict(),
+        "head_state": model.head.state_dict(),
+        "optimizer_state": result["optimizer"].state_dict(),
+        "config": {"epochs": epochs, "augment_shift": augment_shift, "seed": seed,
+                   "arch": "Conv3x3-pad1-ReLU-MaxPool2 x3, GAP, Linear(32,4)",
+                   "n_params": result["n_params"]},
+        "val_balanced_accuracy": result["val_balanced_accuracy"],
+    }, path)
+    return str(path)
 
 
 def stage_m1(data_root, epochs=40):
@@ -198,6 +219,8 @@ def stage_m1(data_root, epochs=40):
                    notes=f"params={aug_on['n_params']}"),
     ]
     write_atlas(atlas, out / "atlas_m1.csv")
+    _save_checkpoint(aug_off, out.parents[1] / "checkpoints" / "M1_cnn.pt",
+                     epochs=epochs, augment_shift=0.0, seed=17)
     return report
 
 
@@ -263,12 +286,13 @@ def stage_m3(data_root, per_class=2):
         return [pair for items in chosen.values() for pair in items]
 
     versions = [(10, 0.9, 0.05), (-20, 1.1, 0.10)]
+    thresholds = (0.6, 0.75, 0.9)
 
-    def run_split(items, split_name):
+    def run_split(items, split_name, ratio):
         rows_out = []
         for image_id, img in items:
             for vi, (ang, sc, dx) in enumerate(versions):
-                res = evaluate_pair_methods(img, ang, sc, dx)
+                res = evaluate_pair_methods(img, ang, sc, dx, ratio=ratio)
                 for method, m in res.items():
                     rows_out.append({"split": split_name, "image_id": image_id,
                                      "version": vi + 1, "method": method,
@@ -277,9 +301,6 @@ def stage_m3(data_root, per_class=2):
                                      "median_err": m["median_err"],
                                      "failed": int(m["failed"])})
         return rows_out
-
-    rows_all = run_split(pick("train", per_class), "validation")
-    rows_all += run_split(pick("validation", per_class), "validation_eval")
 
     def summarize(rws, method):
         sub = [r for r in rws if r["method"] == method]
@@ -291,7 +312,24 @@ def stage_m3(data_root, per_class=2):
                 "mean_inlier_frac": float(np.mean(fr)) if fr else float("nan"),
                 "median_pair_median_err": float(np.median(er)) if er else float("nan")}
 
-    summary = [summarize(rows_all, m) for m in ("nearest", "ratio", "ratio_ransac")]
+    # Step 1: pick the ratio threshold on the train stand only.
+    train_items = pick("train", per_class)
+    ratio_scores = {}
+    for ratio in thresholds:
+        trows = run_split(train_items, "train_stand", ratio)
+        r = next(s for s in (summarize(trows, m) for m in ("ratio", "ratio_ransac"))
+                 if s["method"] == "ratio")
+        ratio_scores[ratio] = r["mean_inlier_frac"]
+    frozen = max(thresholds, key=lambda t: (ratio_scores[t] if ratio_scores[t] == ratio_scores[t] else -1))
+
+    # Step 2: frozen ratio is then applied unchanged on train + validation eval sets.
+    rows_train = run_split(train_items, "train_stand", frozen)
+    rows_val = run_split(pick("validation", per_class), "validation_eval", frozen)
+    rows_all = rows_train + rows_val
+
+    train_summary = [summarize(rows_train, m) for m in ("nearest", "ratio", "ratio_ransac")]
+    val_summary = [summarize(rows_val, m) for m in ("nearest", "ratio", "ratio_ransac")]
+
     out = RESULTS / "M3"
     out.mkdir(parents=True, exist_ok=True)
     with open(out / "pairs.csv", "w", newline="", encoding="utf-8") as f:
@@ -300,8 +338,14 @@ def stage_m3(data_root, per_class=2):
         w = csv.DictWriter(f, fieldnames=fields)
         w.writeheader()
         w.writerows(rows_all)
-    report = {"per_method": summary,
-              "note": "ratio=0.75 заморожен на train-парах; inliers по H_gt, tol=3px"}
+    report = {"frozen_ratio": frozen,
+              "ratio_selection": {"grid": list(thresholds),
+                                  "mean_inlier_frac_on_train_stand": ratio_scores,
+                                  "selected_on": "train_stand"},
+              "train_stand": train_summary,
+              "validation_eval": val_summary,
+              "note": f"ratio={frozen} выбран на train-стенде по mean inlier; "
+                      "validation_eval — только оценка; inliers по H_gt, tol=3px"}
     (out / "geometry_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     return report
 
@@ -364,7 +408,7 @@ def stage_m4(data_root, epochs=200, seeds=(17, 29, 43, 53, 61, 71, 83)):
     _, _, yva, xva_ids = _load_arrays(val)
     val_sources = [r["source_id"] for r in val.rows]
 
-    probes, precs, diags, last = [], [], [], None
+    probes, precs, diags, last, cv_last = [], [], [], None, None
     for seed in seeds:
         model, ftr, fva = _contrastive_once(data_root, epochs, batch, lr, tau, seed)
         probe = fit_linear_probe(ftr, ytr, fva, yva)
@@ -373,12 +417,17 @@ def stage_m4(data_root, epochs=200, seeds=(17, 29, 43, 53, 61, 71, 83)):
         precs.append(prec)
         diags.append(embedding_diagnostics(fva))
         last = (probe, fva, model)
+        cv_last = probe
 
     probe, fva, model = last
     probe_stats = _summary(probes)
     prec_stats = _summary(precs)
     report = {
-        "config": {"epochs": epochs, "batch": batch, "lr": lr, "tau": tau, "seeds": list(seeds)},
+        "config": {"epochs": epochs, "batch": batch, "lr": lr, "tau": tau, "seeds": list(seeds),
+                   "probe_C_selection": "clean-validation (§M4)",
+                   "probe_C_grid": [0.1, 1.0, 10.0]},
+        "probe_C": cv_last["C"],
+        "probe_C_cv_scores": cv_last["cv_scores"],
         "probe_balanced_accuracy": probe_stats,
         "probe_balanced_accuracy_median": probe_stats["median"],
         "probe_balanced_accuracy_per_seed": probe_stats["values"],
@@ -541,6 +590,44 @@ def stage_gen2d(seed=17, updates=500):
     return report
 
 
+def _m6_measure(seed=17):
+    from m6_attention import (permutation_equivariance_check, mean_pool_invariance,
+                              position_sensitivity, distill_kl, patchify)
+
+    rng = np.random.default_rng(seed)
+    err_perm, out1, out2 = permutation_equivariance_check(rng, T=16, d=32)
+    err_mean = mean_pool_invariance(out1, out2)
+    err_pos = position_sensitivity(rng, T=16, d=32)
+
+    teacher = [4.0, 2.0, 1.0, 0.5]
+    student = [3.0, 2.5, 1.0, 0.5]
+    kl_t1 = distill_kl(teacher, student, T=1.0)
+    kl_t4 = distill_kl(teacher, student, T=4.0)
+
+    return {
+        "permutation_equivariance_max_abs": err_perm,
+        "mean_pool_invariance_max_abs": err_mean,
+        "position_sensitivity_max_abs": err_pos,
+        "patchify_tokens_64_patch8": int(patchify(np.zeros((64, 64, 3)), patch=8).shape[0]),
+        "distill_teacher_logits": teacher,
+        "distill_student_logits": student,
+        "distill_kl": kl_t1,
+        "distill_t2_kl_T4": kl_t4,
+        "seed": seed,
+        "note": ("эквивариантность и инвариантность среднего на случайных весах; "
+                 "чувствительность к перестановке содержимого при фиксированных позициях; "
+                 "дистилляция на четырёх логитах"),
+    }
+
+
+def stage_m6(seed=17):
+    report = _m6_measure(seed)
+    out = RESULTS / "M6"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "attention_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    return report
+
+
 def _eval_on_transform(model, x, y, ids, sources, kind, level, num_classes=4):
     import torch
     from m0_perturbations import apply as apply_pert
@@ -593,90 +680,131 @@ def _cluster_bootstrap(diffs, labels, groups, repeats=2000, seed=2026):
 def stage_m9(data_root, family="shift", seeds=(17, 29, 43, 53, 61), epochs=40):
     from protocol import paired_stratified_interval
     from m0_dataset import PetDataset
+    from m0_perturbations import level_eligible
     from train_utils import set_seed
 
     test = PetDataset(data_root, MANIFEST, "test")
-    xte, _, yte, te_ids = _load_arrays(test)
+    xte, mte, yte, te_ids = _load_arrays(test)
     te_sources = [r["source_id"] for r in test.rows]
     te_classes = np.array([int(r["class_id"]) for r in test.rows])
 
     subset = subset_hash(te_sources)
-    per_seed_dirty, per_seed_clean = [], []
-    dirty_by_src, clean_by_src = {}, {}
     levels = (1, 2)
+    # Foreground-retention rule is model-independent: compute once per image/level.
+    elig = np.ones((len(yte), len(levels)), dtype=bool)
+    for li, level in enumerate(levels):
+        for i in range(len(yte)):
+            elig[i, li] = level_eligible(mte[i], te_ids[i], family, level)
+    any_eligible = elig.any(axis=1)
+    excluded_level_frac = float((~elig).mean())
+    excluded_image_frac = float((~any_eligible).mean())
+
+    per_seed_dirty, per_seed_clean = [], []
+    per_seed_dirty_full, per_seed_clean_full = [], []
+    dirty_by_src, clean_by_src = {}, {}
+    dirty_full_by_src, clean_full_by_src = {}, {}
     for seed in seeds:
         set_seed(seed)
-        corr = {"clean": {}, "dirty": {}}
+        corr_clean = {}
+        corr_dirty_main = {}
+        corr_dirty_full = {}
         for cond, aug in (("A", 0.0), ("B", 0.05)):
             res = _train_classifier(data_root, epochs=epochs, augment_shift=aug, seed=seed)
             model = res["encoder"]
-            # clean: среднее по изображению без воздействия
+            # clean: изображение без воздействия
             pc, _ = _eval_on_transform(model, xte, yte, te_ids, te_sources,
                                        family, 0)
-            corr["clean"][cond] = (pc == yte).astype(float)
-            # distorted: среднее по двум уровням внутри фото (§7.2)
+            corr_clean[cond] = (pc == yte).astype(float)
             cd = np.zeros((len(yte), len(levels)))
             for li, level in enumerate(levels):
                 pd, _ = _eval_on_transform(model, xte, yte, te_ids, te_sources,
                                            family, level)
                 cd[:, li] = (pd == yte).astype(float)
-            corr["dirty"][cond] = cd.mean(axis=1)
+            # main: среднее только по eligible уровням (§3.2 cropped_object)
+            corr_dirty_main[cond] = np.nanmean(np.where(elig, cd, np.nan), axis=1)
+            # sensitivity: среднее по обоим уровням, полный набор
+            corr_dirty_full[cond] = cd.mean(axis=1)
 
-        dd = corr["dirty"]["B"] - corr["dirty"]["A"]
-        dc = corr["clean"]["B"] - corr["clean"]["A"]
-        per_seed_dirty.append(float(dd.mean()))
-        per_seed_clean.append(float(dc.mean()))
-        for sid, x in zip(te_sources, dd):
+        dd = corr_dirty_main["B"] - corr_dirty_main["A"]
+        dc = corr_clean["B"] - corr_clean["A"]
+        dd_full = corr_dirty_full["B"] - corr_dirty_full["A"]
+        per_seed_dirty.append(float(np.nanmean(dd)))
+        per_seed_clean.append(float(np.nanmean(dc)))
+        per_seed_dirty_full.append(float(np.mean(dd_full)))
+        per_seed_clean_full.append(float(np.mean(dc)))
+        for sid, x, xf in zip(te_sources, dd, dd_full):
             dirty_by_src.setdefault(sid, []).append(x)
+            dirty_full_by_src.setdefault(sid, []).append(xf)
         for sid, x in zip(te_sources, dc):
             clean_by_src.setdefault(sid, []).append(x)
+            clean_full_by_src.setdefault(sid, []).append(x)
 
-    sources = list(dirty_by_src.keys())
-    diff_dirty = np.array([np.mean(dirty_by_src[s]) for s in sources])
-    diff_clean = np.array([np.mean(clean_by_src[s]) for s in sources])
     src_to_label = {}
     for r in test.rows:
         src_to_label[r["source_id"]] = int(r["class_id"])
-    labels = np.array([src_to_label[s] for s in sources])
 
-    def interval(diffs):
+    def _collect(sources, dmap):
+        diffs = np.array([float(np.nanmean(dmap[s])) for s in sources])
+        labels = np.array([src_to_label[s] for s in sources])
+        return diffs, labels
+
+    main_sources = [s for s, ok in zip(te_sources, any_eligible) if ok]
+    diff_dirty, labels_main = _collect(main_sources, dirty_by_src)
+    diff_clean, _ = _collect(main_sources, clean_by_src)
+    diff_dirty_full, labels_full = _collect(te_sources, dirty_full_by_src)
+    diff_clean_full, _ = _collect(te_sources, clean_full_by_src)
+
+    def interval(diffs, labels, sources):
         if not all((labels == c).sum() >= 2 for c in set(labels.tolist())):
             return None, "недостаточно данных: в классе < 2 независимых фото"
         ci = paired_stratified_interval(diffs, labels, sources, repeats=2000, seed=2026)
         return ci, None
 
-    ci_dirty, err_dirty = interval(diff_dirty)
-    ci_clean, err_clean = interval(diff_clean)
+    ci_dirty, err_dirty = interval(diff_dirty, labels_main, main_sources)
+    ci_clean, err_clean = interval(diff_clean, labels_main, main_sources)
+    ci_dirty_full, _ = interval(diff_dirty_full, labels_full, te_sources)
+    ci_clean_full, _ = interval(diff_clean_full, labels_full, te_sources)
 
     # cluster bootstrap по source_id (у нас source_id==image_id, поэтому кластеров нет —
     # проверяем и фиксируем это честно, оставляя стратифицированный интервал основным).
-    groups = te_sources
+    groups = main_sources
     n_clusters = len(set(groups))
-    cluster = _cluster_bootstrap(diff_dirty, labels, groups, seed=2026) \
-        if n_clusters < len(sources) else None
+    cluster = _cluster_bootstrap(diff_dirty, labels_main, groups, seed=2026) \
+        if n_clusters < len(main_sources) else None
 
-    macro_dirty, macro_dirty_eff = _macro_by_class(diff_dirty, labels)
-    macro_clean, macro_clean_eff = _macro_by_class(diff_clean, labels)
+    macro_dirty, macro_dirty_eff = _macro_by_class(diff_dirty, labels_main)
+    macro_clean, macro_clean_eff = _macro_by_class(diff_clean, labels_main)
+    macro_dirty_full, macro_dirty_full_eff = _macro_by_class(diff_dirty_full, labels_full)
 
     report = {
         "family": family, "seeds": list(seeds), "epochs": epochs,
-        "primary_metric": "paired B-A on distorted (both levels averaged within photo), macro over classes",
+        "primary_metric": "paired B-A on distorted (eligible levels averaged within photo), macro over classes",
+        "eligibility_rule": "cropped_object: exclude a level if <90% of foreground area is preserved",
+        "excluded_level_fraction": excluded_level_frac,
+        "excluded_image_fraction": excluded_image_frac,
+        "n_sources_main": len(main_sources),
         "per_seed_effects_distorted": per_seed_dirty,
         "per_seed_effects_clean": per_seed_clean,
+        "per_seed_effects_distorted_full": per_seed_dirty_full,
+        "per_seed_effects_clean_full": per_seed_clean_full,
         "seed_effect_range_distorted": [min(per_seed_dirty), max(per_seed_dirty)],
         "sign_consistent_distorted": len(set(np.sign(per_seed_dirty).tolist())) == 1,
         "paired_interval_distorted": ci_dirty,
         "paired_interval_clean": ci_clean,
+        "paired_interval_distorted_full": ci_dirty_full,
+        "paired_interval_clean_full": ci_clean_full,
         "macro_effect_per_class_distorted": macro_dirty,
         "macro_effect_per_class_clean": macro_clean,
         "macro_effect_distorted": macro_dirty_eff,
         "macro_effect_clean": macro_clean_eff,
+        "macro_effect_distorted_full": macro_dirty_full_eff,
         "insufficient_data_note": err_dirty or err_clean,
         "cluster_bootstrap": cluster,
-        "has_clusters": bool(n_clusters < len(sources)),
-        "n_sources": len(sources),
+        "has_clusters": bool(n_clusters < len(main_sources)),
+        "n_sources": len(main_sources),
         "subset_hash": subset,
-        "note": "эффект B-A в долях; п.п. = *100. Интервал условен на обученных моделях.",
+        "note": "основной эффект B-A на eligible-наборе; *_full — чувствительность на полном test; "
+                "п.п. = *100. Интервал условен на обученных моделях.",
     }
     out = RESULTS / "M9"
     out.mkdir(parents=True, exist_ok=True)
@@ -687,38 +815,231 @@ def stage_m9(data_root, family="shift", seeds=(17, 29, 43, 53, 61), epochs=40):
 def stage_matrix(data_root, epochs=40, seed=17):
     import torch
     from m0_dataset import PetDataset
-    from m0_perturbations import LEVELS, apply as apply_pert
+    from m0_perturbations import LEVELS, apply as apply_pert, level_eligible
     from train_utils import balanced_accuracy, set_seed
 
     set_seed(seed)
     res = _train_classifier(data_root, epochs=epochs, augment_shift=0.0, seed=seed)
     model = res["encoder"]
     val = PetDataset(data_root, MANIFEST, "validation")
-    xva, _, yva, xva_ids = _load_arrays(val)
+    xva, mva, yva, xva_ids = _load_arrays(val)
     val_sources = [r["source_id"] for r in val.rows]
     rows = read_manifest(MANIFEST)
     sh = subset_hash(r["source_id"] for r in rows if r["split"] == "validation")
 
     def acc_at(kind, level):
         pred, _ = _eval_on_transform(model, xva, yva, xva_ids, val_sources, kind, level)
-        return balanced_accuracy(yva, pred, 4), pred
+        elig = np.array([level_eligible(m, iid, kind, level)
+                         for m, iid in zip(mva, xva_ids)])
+        acc_full = balanced_accuracy(yva, pred, 4)
+        if elig.all():
+            acc_main, n_excl = acc_full, 0
+        elif elig.sum() == 0 or not all(
+                (yva[elig] == c).any() for c in range(4)):
+            acc_main, n_excl = float("nan"), int((~elig).sum())
+        else:
+            acc_main = balanced_accuracy(yva[elig], pred[elig], 4)
+            n_excl = int((~elig).sum())
+        return acc_main, acc_full, n_excl, pred
 
     clean_acc = res["val_balanced_accuracy"]
-    matrix = [{"transform": "clean", "level": 0, "balanced_accuracy": clean_acc}]
+    matrix = [{"transform": "clean", "level": 0, "balanced_accuracy": clean_acc,
+               "balanced_accuracy_full": clean_acc, "n_excluded": 0}]
     atlas = [_atlas_row("cnn-supervised", clean_acc, len(yva), sh, transform="clean",
                         level=0, run_id="M1-cnn", seed=seed, notes="GAP-голова")]
     for kind in LEVELS:
         for level in (1, 2):
-            acc, _ = acc_at(kind, level)
+            acc, acc_full, n_excl, _ = acc_at(kind, level)
             matrix.append({"transform": kind, "level": level, "balanced_accuracy": acc,
+                           "balanced_accuracy_full": acc_full, "n_excluded": n_excl,
                            "delta_pp": (acc - clean_acc) * 100})
-            atlas.append(_atlas_row("cnn-supervised", acc, len(yva), sh, transform=kind,
-                                    level=level, run_id="M1-cnn", seed=seed))
+            atlas.append(_atlas_row("cnn-supervised", acc, int(len(yva) - n_excl), sh,
+                                    transform=kind, level=level, run_id="M1-cnn", seed=seed,
+                                    notes=f"cropped_object excluded={n_excl}; "
+                                          f"full={acc_full:.3f}"))
     out = RESULTS / "matrix"
     out.mkdir(parents=True, exist_ok=True)
     (out / "robustness_matrix.json").write_text(json.dumps(matrix, indent=2), encoding="utf-8")
     write_atlas(atlas, out / "atlas_cnn_matrix.csv")
     return {"clean": clean_acc, "matrix": matrix}
+
+
+def _rep_predictors(data_root, seed=17):
+    from m0_dataset import PetDataset
+    from m2_hog import hog_lite, fit_linear_probe
+    from train_utils import balanced_accuracy
+
+    train = PetDataset(data_root, MANIFEST, "train")
+    val = PetDataset(data_root, MANIFEST, "validation")
+    xtr, _, ytr, _ = _load_arrays(train)
+    xva, _, yva, xva_ids = _load_arrays(val)
+    val_sources = [r["source_id"] for r in val.rows]
+
+    def pix(imgs):
+        return np.stack([np.asarray(im).reshape(-1) for im in imgs])
+
+    def hog(imgs):
+        return np.stack([hog_lite(im) for im in imgs])
+
+    pix_model = fit_linear_probe(pix(xtr), ytr, pix(xva), yva)["model"]
+    hog_model = fit_linear_probe(hog(xtr), ytr, hog(xva), yva)["model"]
+
+    sup = _train_classifier(data_root, epochs=40, augment_shift=0.0, seed=seed)
+    import torch
+    sup_model = sup["encoder"]
+
+    from m4_contrastive import macro_precision_at_k
+    con_model, ftr, fva = _contrastive_once(data_root, 200, 32, 3e-3, 0.2, seed)
+    con_probe = fit_linear_probe(ftr, ytr, fva, yva)["model"]
+
+    def cnn_forward(model, imgs):
+        model.eval()
+        xt = torch.as_tensor(np.stack([np.asarray(im, dtype=np.float32) for im in imgs]))
+        with torch.no_grad():
+            return model(xt).argmax(1).numpy()
+
+    def con_forward(model, probe, imgs):
+        model.eval()
+        xt = torch.as_tensor(np.stack([np.asarray(im, dtype=np.float32) for im in imgs]))
+        with torch.no_grad():
+            feats = model.features(xt).numpy()
+        return probe.predict(feats)
+
+    def make_pix(imgs):
+        return pix_model.predict(pix(imgs))
+
+    def make_hog(imgs):
+        return hog_model.predict(hog(imgs))
+
+    def make_sup(imgs):
+        return cnn_forward(sup_model, imgs)
+
+    def make_con(imgs):
+        return con_forward(con_model, con_probe, imgs)
+
+    return {
+        "xva": xva, "yva": yva, "xva_ids": xva_ids, "val_sources": val_sources,
+        "predictors": {
+            "pixels64-logreg": make_pix,
+            "hog-lite": make_hog,
+            "cnn-supervised": make_sup,
+            "cnn-contrastive-probe": make_con,
+        },
+        "con_precision": macro_precision_at_k(fva, yva, ftr, ytr, xva_ids,
+                                              [r["image_id"] for r in train.rows], k=5),
+    }
+
+
+def _clip_subset_matrix(data_root, per_class=5):
+    import torch
+    from PIL import Image
+    from transformers import CLIPModel, CLIPProcessor
+    from m0_perturbations import LEVELS, apply as apply_pert
+    from train_utils import balanced_accuracy
+
+    model_id = "openai/clip-vit-base-patch32"
+    model = CLIPModel.from_pretrained(model_id, local_files_only=True).eval()
+    processor = CLIPProcessor.from_pretrained(model_id, local_files_only=True)
+    breeds = ["Abyssinian", "Bengal", "beagle", "pug"]
+    template = "a photo of a {b}"
+    with torch.no_grad():
+        texts = [template.format(b=b) for b in breeds]
+        ti = processor(text=texts, return_tensors="pt", padding=True)
+        txt = model.text_model(input_ids=ti["input_ids"],
+                               attention_mask=ti["attention_mask"])
+        tmat = model.text_projection(txt.pooler_output).cpu().numpy()
+    tmat = tmat / np.linalg.norm(tmat, axis=1, keepdims=True)
+
+    rows = read_manifest(MANIFEST)
+    chosen, seen = [], {}
+    for r in rows:
+        if r["split"] != "validation":
+            continue
+        c = int(r["class_id"])
+        if seen.get(c, 0) < per_class:
+            seen[c] = seen.get(c, 0) + 1
+            chosen.append(r)
+    imgs, y, ids = [], [], []
+    for r in chosen:
+        with Image.open(Path(data_root) / r["image_path"]) as im:
+            hwc = np.asarray(im.convert("RGB"), dtype=np.float64) / 255.0
+        imgs.append(np.transpose(hwc, (2, 0, 1)))
+        y.append(int(r["class_id"]))
+        ids.append(r["image_id"])
+    y = np.array(y)
+
+    def to_uint8(batch):
+        return [(np.clip(np.transpose(im, (1, 2, 0)), 0.0, 1.0) * 255).round().astype(np.uint8)
+                for im in batch]
+
+    def embed(batch):
+        with torch.no_grad():
+            inputs = processor(images=to_uint8(batch), return_tensors="pt")
+            vis = model.vision_model(pixel_values=inputs["pixel_values"])
+            f = model.visual_projection(vis.pooler_output).cpu().numpy()
+        return f / np.linalg.norm(f, axis=1, keepdims=True)
+
+    def predict(distorted):
+        feats = embed(distorted)
+        return (feats @ tmat.T).argmax(axis=1)
+
+    def acc(distorted):
+        return balanced_accuracy(y, predict(distorted), 4)
+
+    matrix = {"clean": acc(imgs)}
+    for kind in LEVELS:
+        for level in (1, 2):
+            dist = [apply_pert(im, iid, kind, level) for im, iid in zip(imgs, ids)]
+            matrix[f"{kind}_L{level}"] = acc(dist)
+    return {"n": len(imgs), "matrix": matrix, "ids": ids, "y": y}
+
+
+def stage_atlas(data_root, seed=17, clip_per_class=5):
+    from m0_perturbations import LEVELS, apply as apply_pert
+    from train_utils import balanced_accuracy
+
+    reps = _rep_predictors(data_root, seed=seed)
+    xva, yva = reps["xva"], reps["yva"]
+    ids = reps["xva_ids"]
+    rows = read_manifest(MANIFEST)
+    sh = subset_hash(r["source_id"] for r in rows if r["split"] == "validation")
+
+    long_rows = []
+    wide = {}
+    for name, predict in reps["predictors"].items():
+        clean_acc = balanced_accuracy(yva, predict(xva), 4)
+        wide[name] = {"clean": clean_acc}
+        long_rows.append(_atlas_row(name, clean_acc, len(yva), sh, transform="clean",
+                                    level=0, run_id="atlas", seed=seed))
+        for kind in LEVELS:
+            for level in (1, 2):
+                dist = np.stack([apply_pert(im, iid, kind, level)
+                                 for im, iid in zip(xva, ids)]).astype(np.float32)
+                acc = balanced_accuracy(yva, predict(dist), 4)
+                wide[name][f"{kind}_L{level}"] = acc
+                long_rows.append(_atlas_row(name, acc, len(yva), sh, transform=kind,
+                                            level=level, run_id="atlas", seed=seed,
+                                            notes=f"delta_pp={(acc - clean_acc) * 100:.2f}"))
+
+    clip = _clip_subset_matrix(data_root, per_class=clip_per_class)
+    wide["clip-zero-shot"] = clip["matrix"]
+    clip_sh = subset_hash(clip["ids"])
+    long_rows.append(_atlas_row("clip-zero-shot", clip["matrix"]["clean"], clip["n"],
+                                clip_sh, transform="clean", level=0,
+                                run_id="atlas-clip", seed=seed, notes="subset 5/class"))
+    for kind in LEVELS:
+        for level in (1, 2):
+            acc = clip["matrix"][f"{kind}_L{level}"]
+            long_rows.append(_atlas_row("clip-zero-shot", acc, clip["n"], clip_sh,
+                                        transform=kind, level=level, run_id="atlas-clip",
+                                        seed=seed,
+                                        notes=f"subset 5/class, delta_pp={(acc - clip['matrix']['clean']) * 100:.2f}"))
+
+    out = RESULTS / "matrix"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "atlas_robustness.json").write_text(json.dumps(wide, indent=2), encoding="utf-8")
+    write_atlas(long_rows, out / "atlas_representations.csv")
+    return {"seed": seed, "matrix": wide, "con_precision": reps["con_precision"]}
 
 
 def stage_clip(data_root, seed=17):
@@ -848,10 +1169,18 @@ def main():
     mx.add_argument("--epochs", type=int, default=40)
     cl = sub.add_parser("clip")
     cl.add_argument("--data-root", type=Path, required=True)
+    at = sub.add_parser("atlas")
+    at.add_argument("--data-root", type=Path, required=True)
+    at.add_argument("--seed", type=int, default=17)
+    at.add_argument("--clip-per-class", type=int, default=5)
+    m6 = sub.add_parser("m6")
+    m6.add_argument("--seed", type=int, default=17)
     args = p.parse_args()
 
     if args.stage == "gen2d":
         print(json.dumps(stage_gen2d(updates=args.updates), indent=2))
+    elif args.stage == "m6":
+        print(json.dumps(stage_m6(seed=args.seed), indent=2))
     elif args.stage == "m0":
         print(json.dumps(stage_m0(args.data_root, args.mode), indent=2))
     elif args.stage == "m1":
@@ -874,6 +1203,10 @@ def main():
         print(json.dumps(stage_matrix(args.data_root, epochs=args.epochs), indent=2))
     elif args.stage == "clip":
         print(json.dumps(stage_clip(args.data_root), indent=2, ensure_ascii=False))
+    elif args.stage == "atlas":
+        print(json.dumps(stage_atlas(args.data_root, seed=args.seed,
+                                     clip_per_class=args.clip_per_class),
+                         indent=2, ensure_ascii=False))
 
 
 def _run_demo(mode):

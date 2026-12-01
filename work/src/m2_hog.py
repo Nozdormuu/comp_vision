@@ -81,15 +81,21 @@ def fit_linear_probe(features_train, y_train, features_eval, y_eval,
     from sklearn.pipeline import make_pipeline
     from sklearn.preprocessing import StandardScaler
 
+    # Per §M2/§M4 the regularisation grid is chosen on clean-validation, and the
+    # same grid is shared by both linear models; the distorted conditions are then
+    # evaluated with the frozen C (never used for selection).
     best = None
+    cv_scores = {}
     for C in C_values:
         model = make_pipeline(StandardScaler(),
                               LogisticRegression(C=C, max_iter=2000, random_state=17))
         model.fit(features_train, y_train)
         acc = balanced_accuracy_score(y_eval, model.predict(features_eval))
+        cv_scores[C] = float(acc)
         if best is None or acc > best[1]:
             best = (C, acc, model)
-    return {"C": best[0], "balanced_accuracy": best[1], "model": best[2]}
+    return {"C": best[0], "balanced_accuracy": best[1], "model": best[2],
+            "cv_scores": cv_scores, "selection": "clean-validation"}
 
 
 def canny_reference(gray_uint8, low, high):

@@ -10,7 +10,8 @@ from m1_conv import (correlate2d, shift_image, check_translation_equivariance,
                      impulse_response, build_cnn, count_parameters)
 from m2_hog import sobel, sobel_magnitude_angle, hog_lite
 from m3_geometry import (rotation_scale_matrix, make_pair, apply_homography,
-                         resize_to_major, reprojection_errors)
+                         resize_to_major, reprojection_errors, match_ratio_test,
+                         estimate_homography)
 from m4_contrastive import nt_xent_loss, random_shift, macro_precision_at_k
 from m5_localization import (iou, nms, average_precision_05, mask_to_box,
                             foreground_iou, pixel_accuracy)
@@ -22,7 +23,7 @@ from m8_diffusion import (linear_betas, alpha_bars, forward_diffuse, oracle_x0,
 from m0_perturbations import (apply as apply_pert, seed_for, shift,
                               gaussian_noise, brightness, gaussian_blur,
                               replace_background, erase_animal,
-                              foreground_preserved, is_cropped)
+                              foreground_preserved, is_cropped, level_eligible)
 
 
 class ConvTests(unittest.TestCase):
@@ -126,6 +127,21 @@ class GeometryTests(unittest.TestCase):
         self.assertEqual(transformed.shape, img.shape)
         self.assertEqual(H.shape, (3, 3))
         self.assertTrue(np.all(np.isfinite(H)))
+
+    def test_ratio_rejects_ambiguous_zero_second_distance(self):
+        src = np.zeros((1, 4))
+        dst = np.zeros((2, 4))  # both neighbours at distance 0 -> ambiguous
+        self.assertEqual(len(match_ratio_test(src, dst, 0.75)), 0)
+
+    def test_ratio_needs_two_candidates(self):
+        src = np.zeros((1, 4))
+        dst = np.zeros((1, 4))
+        self.assertEqual(len(match_ratio_test(src, dst, 0.75)), 0)
+
+    def test_homography_needs_four_points(self):
+        H, mask = estimate_homography(np.zeros((3, 2)), np.zeros((3, 2)))
+        self.assertIsNone(H)
+        self.assertIsNone(mask)
 
 
 class ContrastiveTests(unittest.TestCase):
@@ -376,6 +392,24 @@ class PerturbationTests(unittest.TestCase):
         out = erase_animal(img, mask)
         self.assertEqual(out[0, 0, 0], 0.0)
         self.assertEqual(out[0, 3, 3], 0.5)
+
+    def test_level_eligible_non_geometric_always_true(self):
+        mask = np.zeros((64, 64), np.uint8); mask[0:2, 0:2] = 1
+        for kind in ("brightness", "blur", "noise"):
+            for level in (1, 2):
+                self.assertTrue(level_eligible(mask, "x", kind, level))
+
+    def test_level_eligible_clean_always_true(self):
+        mask = np.zeros((64, 64), np.uint8); mask[30:34, 30:34] = 1
+        self.assertTrue(level_eligible(mask, "x", "shift", 0))
+
+    def test_level_eligible_centered_foreground_survives(self):
+        mask = np.zeros((64, 64), np.uint8); mask[28:36, 28:36] = 1
+        self.assertTrue(level_eligible(mask, "x", "shift", 2))
+
+    def test_level_eligible_cropped_foreground_excluded(self):
+        mask = np.zeros((64, 64), np.uint8); mask[28:36, 58:64] = 1
+        self.assertFalse(level_eligible(mask, "x", "shift", 2))
 
 
 if __name__ == "__main__":

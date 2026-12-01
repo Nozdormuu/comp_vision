@@ -45,7 +45,9 @@ def permutation_equivariance_check(rng, T=16, d=32, perm=None):
     Q = rng.normal(size=(T, d))
     K = rng.normal(size=(T, d))
     V = rng.normal(size=(T, d))
-    perm = np.arange(T) if perm is None else np.asarray(perm)
+    if perm is None:
+        perm = rng.permutation(T)
+    perm = np.asarray(perm)
     out1, _ = attention(Q, K, V)
     out2, _ = attention(Q[perm], K[perm], V[perm])
     err = float(np.max(np.abs(out1[perm] - out2)))

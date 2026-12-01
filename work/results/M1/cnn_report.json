@@ -7,6 +7,6 @@
   "shift_augmentation": {
     "val_balanced_accuracy": 0.375,
     "n_params": 6164,
-    "final_train_loss": 1.2543874184290569
+    "final_train_loss": 1.2569753964742025
   }
 }

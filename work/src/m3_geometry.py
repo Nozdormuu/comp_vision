@@ -186,7 +186,7 @@ def _score_matches(H_gt, ps, pd, failed):
             "failed": False}
 
 
-def evaluate_pair_methods(image, angle_deg, scale, dx_frac):
+def evaluate_pair_methods(image, angle_deg, scale, dx_frac, ratio=0.75):
     img = np.asarray(image)
     work, _ = resize_to_major(img, 256)
     transformed, H_gt = make_pair(work, angle_deg, scale, dx_frac)
@@ -199,7 +199,7 @@ def evaluate_pair_methods(image, angle_deg, scale, dx_frac):
     out["nearest"] = _score_matches(H_gt, ps, pd, failed=False)
     out["nearest"]["n_matches"] = int(len(m))
 
-    m = match_ratio_test(desc_a, desc_b, 0.75)
+    m = match_ratio_test(desc_a, desc_b, ratio)
     ps, pd = _points(m, pts_a, pts_b)
     out["ratio"] = _score_matches(H_gt, ps, pd, failed=False)
     out["ratio"]["n_matches"] = int(len(m))

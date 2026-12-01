@@ -11,18 +11,24 @@
   "m1_shiftaug": 0.375,
   "m2_hog": 0.475,
   "m2_pixels": 0.35,
-  "m3_ratio_inliers": 0.9719554504668058,
+  "m3_ratio_inliers": 0.9974868993039319,
   "m4_probe": 0.375,
   "m4_search": 0.335,
   "clip_val": 0.95,
   "clip_test": 0.975,
   "m5_iou": 0.909754618238615,
   "m5_ap50": 0.9449999999999998,
-  "m9_effect_pp": -1.125,
+  "m6_distill_kl": 0.17314765154848208,
+  "m6_perm_equivariance": 4.440892098500626e-16,
+  "m9_effect_pp": -1.5,
+  "m9_effect_full_pp": -1.5,
   "gen2d_gan_modes": 8,
   "gen2d_ddpm_modes": 8,
   "tolerances": {
     "metric_abs": 0.1,
     "pp_abs": 12.0
-  }
+  },
+  "atlas_hog_clean": 0.475,
+  "atlas_clip_clean": 0.95,
+  "atlas_clip_blur_L2": 0.75
 }

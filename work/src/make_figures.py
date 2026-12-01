@@ -352,9 +352,21 @@ def result_figures():
     import json
     R = ROOT / "work" / "results"
 
-    m4 = json.loads((R / "M4" / "contrastive_report.json").read_text(encoding="utf-8"))
+    def _json(rel):
+        return json.loads((R / rel).read_text(encoding="utf-8"))
+
+    base = _json("baseline/summary.json")
+    m1 = _json("M1/cnn_report.json")
+    m2 = _json("M2/hog_report.json")
+    m4 = _json("M4/contrastive_report.json")
+    clip_path = R / "M4" / "clip_report.json"
+    clip_val = _json("M4/clip_report.json")["val_balanced_accuracy"] if clip_path.exists() else float("nan")
+
     methods = ["constant", "pixels16", "pixels64", "HOG-lite", "CNN-sup", "contrastive", "CLIP"]
-    vals = [0.25, 0.35, 0.35, 0.475, 0.400, m4["probe_balanced_accuracy_median"], 0.95]
+    vals = [base["constant_balanced_accuracy"], base["balanced_accuracy"],
+            m2["pixels"]["val_balanced_accuracy"], m2["hog_lite"]["val_balanced_accuracy"],
+            m1["no_augmentation"]["val_balanced_accuracy"],
+            m4["probe_balanced_accuracy_median"], clip_val]
     fig, ax = plt.subplots(figsize=(8, 4))
     ax.bar(methods, vals, color=["#999"] + ["#4C72B0"] * 5 + ["#DD8452"])
     ax.set_ylabel("balanced accuracy (validation)")
@@ -376,9 +388,33 @@ def result_figures():
     plt.xticks(fontsize=8); plt.tight_layout()
     fig.savefig(FIGS / "robustness_matrix.png", dpi=130); plt.close(fig)
 
+    atlas_path = R / "matrix" / "atlas_robustness.json"
+    if atlas_path.exists():
+        at = json.loads(atlas_path.read_text(encoding="utf-8"))
+        reps = [k for k in at if k != "clip-zero-shot"]
+        cols = ["clean", "shift_L1", "shift_L2", "rotate_L1", "rotate_L2",
+                "brightness_L1", "brightness_L2", "blur_L1", "blur_L2",
+                "noise_L1", "noise_L2"]
+        grid = np.array([[at[r][c] for c in cols] for r in reps])
+        fig, ax = plt.subplots(figsize=(10, 3.6))
+        im = ax.imshow(grid, cmap="viridis", vmin=0.2, vmax=1.0, aspect="auto")
+        ax.set_xticks(range(len(cols)))
+        ax.set_xticklabels(cols, rotation=45, ha="right", fontsize=8)
+        ax.set_yticks(range(len(reps)))
+        ax.set_yticklabels(reps, fontsize=9)
+        for i in range(grid.shape[0]):
+            for j in range(grid.shape[1]):
+                ax.text(j, i, f"{grid[i, j]:.2f}", ha="center", va="center",
+                        color="w", fontsize=7)
+        fig.colorbar(im, ax=ax, fraction=0.025, label="balanced accuracy")
+        ax.set_title("Атлас 5×5: представления × воздействия (validation)")
+        plt.tight_layout()
+        fig.savefig(FIGS / "atlas_matrix.png", dpi=130); plt.close(fig)
+
     m9 = json.loads((R / "M9" / "final_report.json").read_text(encoding="utf-8"))
-    eff = [e * 100 for e in m9.get("per_seed_effects_distorted", m9["per_seed_effects"])]
-    ci = m9.get("paired_interval_distorted", m9["paired_interval"])["ci95"]
+    eff = [e * 100 for e in m9.get("per_seed_effects_distorted")
+           or m9.get("per_seed_effects", [])]
+    ci = (m9.get("paired_interval_distorted") or m9.get("paired_interval"))["ci95"]
     fig, ax = plt.subplots(figsize=(7, 3.5))
     ax.bar([str(s) for s in m9["seeds"]], eff, color=["#4C72B0"] * len(eff))
     ax.axhline(0, color="k", lw=1)
@@ -401,6 +437,7 @@ def result_figures():
     fig.savefig(FIGS / "m6_stft.png", dpi=130); plt.close(fig)
 
     return {"result_figures": ["atlas_representations.png", "robustness_matrix.png",
+                               "atlas_matrix.png",
                                "m9_effects.png", "m6_stft.png"]}
 
 

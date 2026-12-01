@@ -7,20 +7,34 @@
     "B": "обучение CNN со случайным сдвигом (то же число шагов)"
   },
   "perturbation_family": "shift",
-  "levels": [1, 2],
+  "levels": [
+    1,
+    2
+  ],
   "hypothesis": {
     "min_distorted_gain_pp": 5,
     "max_clean_loss_pp": 3
   },
   "metric": "balanced accuracy, усреднённая по двум уровням внутри фото, затем B-A по seeds",
-  "classes": ["Abyssinian", "Bengal", "beagle", "pug"],
-  "seeds": [17, 29, 43],
+  "classes": [
+    "Abyssinian",
+    "Bengal",
+    "beagle",
+    "pug"
+  ],
+  "seeds": [
+    17,
+    29,
+    43,
+    53,
+    61
+  ],
   "budget": {
     "model": "компактный CNN из M1",
     "epochs": 40,
     "batch": 32,
     "optimizer": "Adam lr=1e-3",
-    "runs": 6
+    "runs": 10
   },
   "randomness": {
     "init_and_order": "от seed, одинаковые для пары",
@@ -32,7 +46,11 @@
     "unit": "один source_id после усреднения уровней и seeds",
     "ci": 0.95
   },
-  "controls": ["коллапс эмбеддингов", "утечка source_id", "проверка метрики на малом примере"],
+  "controls": [
+    "коллапс эмбеддингов",
+    "утечка source_id",
+    "проверка метрики на малом примере"
+  ],
   "stop_rule": "CNN — до 20 минут CPU на запуск; при превышении сокращаем шаги одинаково в двух условиях",
   "decision_rule": {
     "support": "distorted gain >= 5 п.п. и clean loss <= 3 п.п., CI не пересекает 0 для основной метрики",
@@ -40,11 +58,34 @@
     "insufficient": "интервалы пересекают 0 или в классе <2 независимых фото"
   },
   "result": {
-    "effect_pp": -1.46,
-    "ci95_pp": [-4.79, 1.67],
-    "per_seed_pp": [5.0, -1.25, -8.13],
-    "verdict": "данные не поддерживают гипотезу; интервал пересекает ноль, знак нестабилен"
+    "effect_pp": -1.5,
+    "ci95_pp": [
+      -3.375,
+      0.25
+    ],
+    "effect_full_pp": -1.5,
+    "ci95_full_pp": [
+      -3.375,
+      0.25
+    ],
+    "clean_effect_pp": -1.75,
+    "clean_ci95_pp": [
+      -4.25,
+      0.256
+    ],
+    "per_seed_pp": [
+      2.5,
+      1.25,
+      -10.0,
+      0.0,
+      -1.25
+    ],
+    "excluded_level_fraction": 0.03125,
+    "verdict": "данные не поддерживают гипотезу; интервал пересекает ноль, знак не согласован"
   },
-  "exploratory": ["побочные семейства воздействий", "CLIP как референс"],
+  "exploratory": [
+    "побочные семейства воздействий",
+    "CLIP как референс"
+  ],
   "frozen_test": true
 }

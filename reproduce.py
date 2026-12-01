@@ -152,10 +152,12 @@ def run_all(data_root, mode, only):
         ("m2", [PY, "work/src/pipeline.py", "m2", "--data-root", str(data_root)]),
         ("m3", [PY, "work/src/pipeline.py", "m3", "--data-root", str(data_root)]),
         ("m4", [PY, "work/src/pipeline.py", "m4", "--data-root", str(data_root),
-                "--epochs", "40"]),
+                "--epochs", "200"]),
         ("clip", [PY, "work/src/pipeline.py", "clip", "--data-root", str(data_root)]),
         ("m5", [PY, "work/src/pipeline.py", "m5", "--data-root", str(data_root)]),
+        ("m6", [PY, "work/src/pipeline.py", "m6"]),
         ("matrix", [PY, "work/src/pipeline.py", "matrix", "--data-root", str(data_root)]),
+        ("atlas", [PY, "work/src/pipeline.py", "atlas", "--data-root", str(data_root)]),
         ("m9", [PY, "work/src/pipeline.py", "m9", "--data-root", str(data_root)]),
         ("gen2d", [PY, "work/src/pipeline.py", "gen2d", "--updates", "1000"]),
         ("figures", [PY, "work/src/make_figures.py", "--data-root", str(data_root)]),
@@ -208,6 +210,8 @@ def compare(reference_path, only_steps=None):
         "m4_probe": "m4", "m4_search": "m4",
         "clip_val": "clip", "clip_test": "clip",
         "m5_iou": "m5", "m5_ap50": "m5",
+        "m6_distill_kl": "m6", "m6_perm_equivariance": "m6",
+        "atlas_hog_clean": "atlas", "atlas_clip_clean": "atlas", "atlas_clip_blur_L2": "atlas",
         "m9_effect_pp": "m9",
         "gen2d_gan_modes": "gen2d", "gen2d_ddpm_modes": "gen2d",
     }
@@ -244,7 +248,8 @@ def compare(reference_path, only_steps=None):
     add("m2_pixels", m2["pixels"]["val_balanced_accuracy"], ref["m2_pixels"], 0.02)
 
     m3 = json.loads((R / "M3" / "geometry_report.json").read_text(encoding="utf-8"))
-    ratio = [m for m in m3["per_method"] if m["method"] == "ratio"][0]["mean_inlier_frac"]
+    m3_rows = m3.get("validation_eval", m3.get("per_method", []))
+    ratio = [m for m in m3_rows if m["method"] == "ratio"][0]["mean_inlier_frac"]
     add("m3_ratio_inliers", ratio, ref["m3_ratio_inliers"], 0.02)
 
     m4 = json.loads((R / "M4" / "contrastive_report.json").read_text(encoding="utf-8"))
@@ -252,8 +257,8 @@ def compare(reference_path, only_steps=None):
                        m4.get("contrastive_probe_balanced_accuracy"))
     search_val = m4.get("retrieval_precision@5_median",
                         m4.get("retrieval_macro_precision@5"))
-    add("m4_probe", probe_val, ref["m4_probe"], 0.12)
-    add("m4_search", search_val, ref["m4_search"], 0.12)
+    add("m4_probe", probe_val, ref["m4_probe"], 0.08)
+    add("m4_search", search_val, ref["m4_search"], 0.06)
 
     clip_path = R / "M4" / "clip_report.json"
     if clip_path.exists():
@@ -264,6 +269,20 @@ def compare(reference_path, only_steps=None):
     m5 = json.loads((R / "M5" / "localization_report.json").read_text(encoding="utf-8"))
     add("m5_iou", m5["mean_foreground_iou"], ref["m5_iou"], 0.03)
     add("m5_ap50", m5["ap50_pred"], ref["m5_ap50"], 0.03)
+
+    m6_path = R / "M6" / "attention_report.json"
+    if m6_path.exists() and ("m6_distill_kl" in ref):
+        m6 = json.loads(m6_path.read_text(encoding="utf-8"))
+        add("m6_distill_kl", m6["distill_kl"], ref["m6_distill_kl"], 0.01)
+        add("m6_perm_equivariance", m6["permutation_equivariance_max_abs"],
+            ref["m6_perm_equivariance"], 1e-9)
+
+    atlas_path = R / "matrix" / "atlas_robustness.json"
+    if atlas_path.exists() and ("atlas_hog_clean" in ref):
+        at = json.loads(atlas_path.read_text(encoding="utf-8"))
+        add("atlas_hog_clean", at["hog-lite"]["clean"], ref["atlas_hog_clean"], 0.02)
+        add("atlas_clip_clean", at["clip-zero-shot"]["clean"], ref["atlas_clip_clean"], 0.02)
+        add("atlas_clip_blur_L2", at["clip-zero-shot"]["blur_L2"], ref["atlas_clip_blur_L2"], 0.05)
 
     m9 = json.loads((R / "M9" / "final_report.json").read_text(encoding="utf-8"))
     m9_int = m9.get("paired_interval_distorted", m9.get("paired_interval"))
