@@ -306,68 +306,86 @@ def stage_m3(data_root, per_class=2):
     return report
 
 
-def stage_m4(data_root, epochs=40, seed=17):
+def _contrastive_once(data_root, epochs, batch, lr, tau, seed):
     import torch
     import torch.nn as nn
     from m0_dataset import PetDataset
     from m1_conv import CnnClassifier
-    from m4_contrastive import nt_xent_torch, positive_pair, macro_precision_at_k, embedding_diagnostics
+    from m4_contrastive import nt_xent_torch, positive_pair
     from train_utils import make_loader, set_seed
 
     set_seed(seed)
     train = PetDataset(data_root, MANIFEST, "train")
     val = PetDataset(data_root, MANIFEST, "validation")
-    xtr, _, ytr, xtr_ids = _load_arrays(train)
-    xva, _, yva, xva_ids = _load_arrays(val)
+    xtr, _, ytr, _ = _load_arrays(train)
+    xva, _, yva, _ = _load_arrays(val)
     model = CnnClassifier(num_classes=4)
     proj = nn.Sequential(nn.Linear(32, 32), nn.ReLU(), nn.Linear(32, 16))
-    opt = torch.optim.Adam(list(model.encoder.parameters()) + list(proj.parameters()), lr=1e-3)
+    opt = torch.optim.Adam(list(model.encoder.parameters()) + list(proj.parameters()), lr=lr)
     rng = np.random.default_rng(seed)
-    loader = list(make_loader(xtr, ytr, batch_size=16, seed=seed))
+    loader = list(make_loader(xtr, ytr, batch_size=batch, seed=seed))
     model.train(); proj.train()
-    for ep in range(epochs):
+    for _ in range(epochs):
         for xb, _ in loader:
             first, second = [], []
             for im in xb.numpy():
                 a, b = positive_pair(im, rng)
                 first.append(a); second.append(b)
             zv = torch.as_tensor(np.stack(first + second), dtype=torch.float32)
-            feats = model.features(zv)
-            loss = nt_xent_torch(proj(feats), temperature=0.2)
+            loss = nt_xent_torch(proj(model.features(zv)), temperature=tau)
             opt.zero_grad(); loss.backward(); opt.step()
+    model.eval()
+    with torch.no_grad():
+        ftr = model.features(torch.as_tensor(xtr, dtype=torch.float32)).numpy()
+        fva = model.features(torch.as_tensor(xva, dtype=torch.float32)).numpy()
+    return model, ftr, fva
 
-    def feats_of(x):
-        model.eval()
-        with torch.no_grad():
-            return model.features(torch.as_tensor(x, dtype=torch.float32)).numpy()
 
-    ftr = feats_of(xtr); fva = feats_of(xva)
+def stage_m4(data_root, epochs=200, seeds=(17, 29, 43)):
+    from m0_dataset import PetDataset
+    from m4_contrastive import macro_precision_at_k, embedding_diagnostics
     from m2_hog import fit_linear_probe
-    probe = fit_linear_probe(ftr, ytr, fva, yva)
-    diag = embedding_diagnostics(fva)
-    prec = macro_precision_at_k(fva, yva, ftr, ytr, xva_ids, xtr_ids, k=5)
+    batch, lr, tau = 32, 3e-3, 0.2
+    train = PetDataset(data_root, MANIFEST, "train")
+    val = PetDataset(data_root, MANIFEST, "validation")
+    _, _, ytr, xtr_ids = _load_arrays(train)
+    _, _, yva, xva_ids = _load_arrays(val)
+    val_sources = [r["source_id"] for r in val.rows]
+
+    probes, precs, diags, last = [], [], [], None
+    for seed in seeds:
+        model, ftr, fva = _contrastive_once(data_root, epochs, batch, lr, tau, seed)
+        probe = fit_linear_probe(ftr, ytr, fva, yva)
+        prec = macro_precision_at_k(fva, yva, ftr, ytr, xva_ids, xtr_ids, k=5)
+        probes.append(probe["balanced_accuracy"])
+        precs.append(prec)
+        diags.append(embedding_diagnostics(fva))
+        last = (probe, fva, model)
+
+    probe, fva, model = last
     report = {
-        "contrastive_probe_balanced_accuracy": probe["balanced_accuracy"],
-        "contrastive_C": probe["C"],
-        "embedding_mean_coord_var": diag["mean_coord_var"],
-        "embedding_zero_fraction": diag["zero_fraction"],
-        "retrieval_macro_precision@5": prec,
+        "config": {"epochs": epochs, "batch": batch, "lr": lr, "tau": tau, "seeds": list(seeds)},
+        "probe_balanced_accuracy_per_seed": probes,
+        "probe_balanced_accuracy_median": float(np.median(probes)),
+        "retrieval_precision@5_per_seed": precs,
+        "retrieval_precision@5_median": float(np.median(precs)),
+        "embedding_mean_coord_var": float(np.median([d["mean_coord_var"] for d in diags])),
+        "embedding_zero_fraction": float(np.median([d["zero_fraction"] for d in diags])),
     }
     out = RESULTS / "M4"
     out.mkdir(parents=True, exist_ok=True)
     (out / "contrastive_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     probe_pred = probe["model"].predict(fva)
-    val_sources = [r["source_id"] for r in val.rows]
     write_predictions(_prediction_rows(yva, probe_pred, xva_ids, val_sources,
                                        "cnn-contrastive-probe", "M4"),
                       out / "predictions.csv")
     rows = read_manifest(MANIFEST)
     sh = subset_hash(r["source_id"] for r in rows if r["split"] == "validation")
     write_atlas([
-        _atlas_row("cnn-contrastive-probe", probe["balanced_accuracy"], len(yva), sh,
-                   run_id="M4", notes=f"C={probe['C']}"),
-        _atlas_row("cnn-contrastive-search", prec, len(yva), sh, run_id="M4",
-                   metric="macro_precision@5", notes="gallery=train"),
+        _atlas_row("cnn-contrastive-probe", report["probe_balanced_accuracy_median"], len(yva), sh,
+                   run_id="M4", notes=f"median of {len(seeds)} seeds"),
+        _atlas_row("cnn-contrastive-search", report["retrieval_precision@5_median"], len(yva), sh,
+                   run_id="M4", metric="macro_precision@5", notes="gallery=train, median"),
     ], out / "atlas_m4.csv")
     return report
 
@@ -720,8 +738,11 @@ def main():
         s.add_argument("--data-root", type=Path, required=True)
         if name == "m0":
             s.add_argument("--mode", default="compact", choices=("compact", "standard"))
-        if name in ("m1", "m4"):
+        if name == "m1":
             s.add_argument("--epochs", type=int, default=40)
+        if name == "m4":
+            s.add_argument("--epochs", type=int, default=200)
+            s.add_argument("--seeds", type=int, nargs="+", default=[17, 29, 43])
         if name == "m5":
             s.add_argument("--per-class", type=int, default=5)
     g = sub.add_parser("gen2d")
@@ -754,7 +775,8 @@ def main():
     elif args.stage == "m3":
         print(json.dumps(stage_m3(args.data_root, args.per_class), indent=2))
     elif args.stage == "m4":
-        print(json.dumps(stage_m4(args.data_root, epochs=args.epochs), indent=2))
+        print(json.dumps(stage_m4(args.data_root, epochs=args.epochs,
+                                  seeds=tuple(args.seeds)), indent=2))
     elif args.stage == "m5":
         print(json.dumps(stage_m5(args.data_root, args.per_class), indent=2))
     elif args.stage == "m9":
@@ -790,7 +812,7 @@ def _run_demo(mode):
         print("M0:", json.dumps(stage_m0(data_root, mode="compact")["sizes"]))
         print("M1:", json.dumps(stage_m1(data_root, epochs=3)))
         print("M2:", json.dumps(stage_m2(data_root)))
-        print("M4:", json.dumps(stage_m4(data_root, epochs=3)))
+        print("M4:", json.dumps(stage_m4(data_root, epochs=3, seeds=(17,))))
         print("gen2d:", json.dumps(stage_gen2d(updates=50)))
         print(f"(демо-артефакты в {demo_root}, настоящие результаты не тронуты)")
     finally:

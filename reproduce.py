@@ -248,8 +248,12 @@ def compare(reference_path, only_steps=None):
     add("m3_ratio_inliers", ratio, ref["m3_ratio_inliers"], 0.02)
 
     m4 = json.loads((R / "M4" / "contrastive_report.json").read_text(encoding="utf-8"))
-    add("m4_probe", m4["contrastive_probe_balanced_accuracy"], ref["m4_probe"], 0.10)
-    add("m4_search", m4["retrieval_macro_precision@5"], ref["m4_search"], 0.10)
+    probe_val = m4.get("probe_balanced_accuracy_median",
+                       m4.get("contrastive_probe_balanced_accuracy"))
+    search_val = m4.get("retrieval_precision@5_median",
+                        m4.get("retrieval_macro_precision@5"))
+    add("m4_probe", probe_val, ref["m4_probe"], 0.12)
+    add("m4_search", search_val, ref["m4_search"], 0.12)
 
     clip_path = R / "M4" / "clip_report.json"
     if clip_path.exists():

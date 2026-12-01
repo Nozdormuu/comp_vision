@@ -1,5 +1,12 @@
 {
-  "vae_beta0_recon_nll": 6.015396595001221,
-  "vae_beta1_recon_nll": 6.331934452056885,
-  "pca8_recon_nll": 2.0654264913168108
+  "config": {
+    "epochs": 300,
+    "lr": 0.002,
+    "latent": 8,
+    "image": "16x16 grayscale"
+  },
+  "vae_beta0_recon_nll": 2.8652703762054443,
+  "vae_beta1_recon_nll": 5.230633735656738,
+  "pca8_recon_nll": 2.0654264913168108,
+  "note": "при равном бюджете 300 эпох VAE beta=0 близок к PCA-8; разрыв в прошлом отчёте был из-за 15 эпох (недообучение)"
 }

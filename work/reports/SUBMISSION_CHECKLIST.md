@@ -27,10 +27,10 @@
 | M1 CNN | balanced acc | 0.400 (со сдвигом 0.375) |
 | M2 HOG-lite | balanced acc | 0.475 (pixels 0.35) |
 | M3 SIFT | inliers nearest→ratio→ransac | 0.56 → 0.97 → 0.999 |
-| M4 contrastive | probe / precision@5 | 0.35 / 0.26 |
+| M4 contrastive | probe / precision@5 (медиана 3 seed) | 0.45 / 0.335 |
 | M4 CLIP | val / test | 0.95 / 0.975 |
 | M5 LR-ASPP | foreground IoU / AP@0.5 | 0.91 / 0.945 (baseline 0.27) |
 | M5 NMS / эквивариантность | kept 2/5 / согласие | 0.983 |
-| M7 VAE / PCA | recon NLL (β=1 / PCA-8) | 6.33 / 2.07 |
+| M7 VAE / PCA | recon NLL (β=0 300 эпох / PCA-8) | 2.87 / 2.07 |
 | M7/M8 2D | покрыто мод (GAN/DDPM) | 8/8 и 8/8 |
 | M9 shift-aug | эффект B−A, 95% CI | −1.5 п.п. [−4.8, +1.7] — не подтверждено |

@@ -282,7 +282,7 @@ def _shift_hw(arr, dx, dy, fill):
     return out
 
 
-def m7_vae_pca(data_root, epochs=15, seed=17):
+def m7_vae_pca(data_root, epochs=300, seed=17):
     import torch
     from m0_dataset import PetDataset
     from m7_generative import build_vae, vae_torch_loss, pca_reconstruct
@@ -298,10 +298,11 @@ def m7_vae_pca(data_root, epochs=15, seed=17):
 
     results = {}
     recon_va = {}
+    prior_samples = None
     for beta in (0.0, 1.0):
         set_seed(seed)
         vae = build_vae()
-        opt = torch.optim.Adam(vae.parameters(), lr=1e-3)
+        opt = torch.optim.Adam(vae.parameters(), lr=2e-3)
         xt = torch.as_tensor(xtr)
         vae.train()
         for ep in range(epochs):
@@ -317,7 +318,7 @@ def m7_vae_pca(data_root, epochs=15, seed=17):
             nll = float((0.5 * ((xv - xh) ** 2).sum(dim=1)).mean())
             prior = vae.decode(torch.randn(8, 8)).numpy()
         recon_va[beta] = xh.numpy()
-        results[f"beta={beta}"] = {"recon_nll": nll}
+        results[f"vae_beta={beta}"] = {"recon_nll": nll, "epochs": epochs}
         if beta == 1.0:
             prior_samples = prior
 
@@ -347,15 +348,113 @@ def m7_vae_pca(data_root, epochs=15, seed=17):
     return results
 
 
+def result_figures():
+    import json
+    R = ROOT / "work" / "results"
+
+    m4 = json.loads((R / "M4" / "contrastive_report.json").read_text(encoding="utf-8"))
+    methods = ["constant", "pixels16", "pixels64", "HOG-lite", "CNN-sup", "contrastive", "CLIP"]
+    vals = [0.25, 0.35, 0.35, 0.475, 0.400, m4["probe_balanced_accuracy_median"], 0.95]
+    fig, ax = plt.subplots(figsize=(8, 4))
+    ax.bar(methods, vals, color=["#999"] + ["#4C72B0"] * 5 + ["#DD8452"])
+    ax.set_ylabel("balanced accuracy (validation)")
+    ax.set_title("Атлас представлений, compact, 4 породы"); ax.set_ylim(0, 1.05)
+    for i, v in enumerate(vals):
+        ax.text(i, v + 0.01, f"{v:.2f}", ha="center", fontsize=9)
+    plt.xticks(rotation=20, ha="right"); plt.tight_layout()
+    fig.savefig(FIGS / "atlas_representations.png", dpi=130); plt.close(fig)
+
+    m = json.loads((R / "matrix" / "robustness_matrix.json").read_text(encoding="utf-8"))
+    clean = m[0]["balanced_accuracy"]
+    labels = [f'{r["transform"]}\nL{r["level"]}' for r in m[1:]]
+    deltas = [r["balanced_accuracy"] for r in m[1:]]
+    fig, ax = plt.subplots(figsize=(9, 4))
+    ax.bar(labels, deltas, color="#55A868")
+    ax.axhline(clean, color="k", ls="--", lw=1, label=f"clean={clean:.2f}")
+    ax.set_ylabel("balanced accuracy"); ax.set_ylim(0, 0.6)
+    ax.set_title("CNN на пяти воздействиях (validation)"); ax.legend()
+    plt.xticks(fontsize=8); plt.tight_layout()
+    fig.savefig(FIGS / "robustness_matrix.png", dpi=130); plt.close(fig)
+
+    m9 = json.loads((R / "M9" / "final_report.json").read_text(encoding="utf-8"))
+    eff = [e * 100 for e in m9["per_seed_effects"]]
+    ci = m9["paired_interval"]["ci95"]
+    fig, ax = plt.subplots(figsize=(7, 3.5))
+    ax.bar([str(s) for s in m9["seeds"]], eff, color=["#4C72B0"] * len(eff))
+    ax.axhline(0, color="k", lw=1)
+    ax.set_ylabel("эффект B-A, п.п.")
+    ax.set_title("M9: сдвиг-аугментация, эффект по seed")
+    lo, hi = ci[0] * 100, ci[1] * 100
+    ax.axhspan(lo, hi, color="orange", alpha=0.2, label=f"95% CI [{lo:.1f},{hi:.1f}]")
+    ax.legend(); plt.tight_layout()
+    fig.savefig(FIGS / "m9_effects.png", dpi=130); plt.close(fig)
+
+    from m6_attention import stft_spectrogram
+    fs = 8000; tt = np.arange(fs) / fs
+    sig = 0.5 * np.sin(2 * np.pi * 440 * tt) + 0.3 * np.sin(2 * np.pi * 880 * tt)
+    spec, _ = stft_spectrogram(sig, fs, 256, 128)
+    fig, ax = plt.subplots(figsize=(6, 3))
+    ax.imshow(spec[:80], aspect="auto", origin="lower",
+              extent=[0, len(sig) / fs, 0, 80 * fs / 256], cmap="magma")
+    ax.set_xlabel("время, с"); ax.set_ylabel("частота, Гц")
+    ax.set_title("STFT тонов 440+880 Гц"); plt.tight_layout()
+    fig.savefig(FIGS / "m6_stft.png", dpi=130); plt.close(fig)
+
+    return {"result_figures": ["atlas_representations.png", "robustness_matrix.png",
+                               "m9_effects.png", "m6_stft.png"]}
+
+
+def paper_figures():
+    from m4_contrastive import nt_xent_loss
+    from m8_diffusion import linear_betas, alpha_bars
+
+    rng = np.random.default_rng(0)
+    N, d = 4, 8
+    z = rng.normal(size=(2 * N, d)); z /= np.linalg.norm(z, axis=1, keepdims=True)
+    fig, ax = plt.subplots(1, 2, figsize=(11, 4))
+    for k, tau in enumerate([0.1, 0.5]):
+        sim = (z @ z.T) / tau
+        im = ax[k].imshow(sim, cmap="coolwarm")
+        for i in range(2 * N):
+            j = (i + N) % (2 * N)
+            ax[k].add_patch(plt.Rectangle((j - 0.5, i - 0.5), 1, 1, fill=False,
+                                          edgecolor="lime", lw=2))
+        ax[k].set_title(f"NT-Xent s/T, T={tau}")
+        ax[k].set_xlabel("j"); ax[k].set_ylabel("i")
+        plt.colorbar(im, ax=ax[k], fraction=0.046)
+    plt.suptitle("Свой рисунок к SimCLR: матрица сходства 2N и температура")
+    plt.tight_layout(); fig.savefig(FIGS / "paper1_ntxent.png", dpi=120); plt.close(fig)
+
+    betas = linear_betas(100); ab = alpha_bars(betas)
+    fig, ax = plt.subplots(1, 2, figsize=(11, 4))
+    ax[0].plot(range(1, 101), ab); ax[0].set_xlabel("t"); ax[0].set_ylabel("alpha_bar_t")
+    ax[0].set_title("sqrt(alpha_bar_t) падает к t=T")
+    ax[0].axhline(ab[-1], ls="--", color="r", lw=1)
+    x0 = np.array([1.0, -0.5]); rng = np.random.default_rng(1)
+    for t in [1, 25, 50, 75, 100]:
+        a = ab[t - 1]; eps = rng.normal(size=(400, 2))
+        xt = np.sqrt(a) * x0 + np.sqrt(1 - a) * eps
+        ax[1].scatter(xt[:, 0], xt[:, 1], s=6, alpha=0.4, label=f"t={t}" if t in (1, 100) else None)
+    ax[1].scatter(*x0, marker="x", s=80, c="k", label="x0"); ax[1].legend()
+    ax[1].set_title("Облако x_t при разных t"); ax[1].set_xlabel("x_t[0]"); ax[1].set_ylabel("x_t[1]")
+    plt.suptitle("Свой рисунок к DDPM: расписание и размывание сигнала")
+    plt.tight_layout(); fig.savefig(FIGS / "paper2_ddpm.png", dpi=120); plt.close(fig)
+    return {"paper_figures": ["paper1_ntxent.png", "paper2_ddpm.png"]}
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--data-root", type=Path, required=True)
     p.add_argument("--only", default="all",
-                   choices=("all", "m1", "m2", "m3", "m5", "m7"))
+                   choices=("all", "m1", "m2", "m3", "m5", "m7", "papers", "results"))
     args = p.parse_args()
     FIGS.mkdir(parents=True, exist_ok=True)
     CKPT.mkdir(parents=True, exist_ok=True)
     out = {}
+    if args.only in ("all", "results"):
+        out["results"] = result_figures()
+    if args.only in ("all", "papers"):
+        out["papers"] = paper_figures()
     if args.only in ("all", "m1"):
         out["m1"] = m1_curves(args.data_root)
     if args.only in ("all", "m2"):

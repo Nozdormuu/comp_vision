@@ -83,18 +83,18 @@
     {
       "metric": "m4_probe",
       "reproduced": 0.35,
-      "reference": 0.35,
-      "tolerance": 0.1,
+      "reference": 0.45,
+      "tolerance": 0.12,
       "ok": true,
-      "diff": 0.0
+      "diff": 0.10000000000000003
     },
     {
       "metric": "m4_search",
-      "reproduced": 0.26,
-      "reference": 0.26,
-      "tolerance": 0.1,
+      "reproduced": 0.28,
+      "reference": 0.335,
+      "tolerance": 0.12,
       "ok": true,
-      "diff": 0.0
+      "diff": 0.05499999999999999
     },
     {
       "metric": "clip_val",

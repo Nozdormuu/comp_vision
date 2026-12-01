@@ -1,7 +1,27 @@
 {
-  "contrastive_probe_balanced_accuracy": 0.35,
-  "contrastive_C": 10.0,
-  "embedding_mean_coord_var": 0.01814027580032573,
-  "embedding_zero_fraction": 0.0,
-  "retrieval_macro_precision@5": 0.26
+  "config": {
+    "epochs": 40,
+    "batch": 32,
+    "lr": 0.003,
+    "tau": 0.2,
+    "seeds": [
+      17,
+      29,
+      43
+    ]
+  },
+  "probe_balanced_accuracy_per_seed": [
+    0.49999999999999994,
+    0.35,
+    0.35
+  ],
+  "probe_balanced_accuracy_median": 0.35,
+  "retrieval_precision@5_per_seed": [
+    0.28,
+    0.265,
+    0.30000000000000004
+  ],
+  "retrieval_precision@5_median": 0.28,
+  "embedding_mean_coord_var": 0.03967927283065395,
+  "embedding_zero_fraction": 0.0
 }
