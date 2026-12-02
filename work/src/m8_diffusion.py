@@ -18,7 +18,8 @@ def forward_diffuse(x0, betas, t, noise):
     return np.sqrt(abt) * np.asarray(x0, dtype=np.float64) + np.sqrt(1 - abt) * noise
 
 
-def reverse_step(x_t, t, betas, eps_pred):
+def reverse_step(x_t, t, betas, eps_pred, rng=None):
+    rng = rng or np.random.default_rng()
     betas = np.asarray(betas, dtype=np.float64)
     ab = alpha_bars(betas)
     beta_t = betas[t - 1]
@@ -31,7 +32,7 @@ def reverse_step(x_t, t, betas, eps_pred):
     var = beta_t * (1 - ab_prev) / (1 - ab_t)
     if t - 1 == 0:
         return mean
-    return mean + np.sqrt(var) * np.random.default_rng().normal(size=np.shape(x_t))
+    return mean + np.sqrt(var) * rng.normal(size=np.shape(x_t))
 
 
 def oracle_x0(x_t, t, betas, noise):

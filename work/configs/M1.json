@@ -9,7 +9,7 @@
     "optimizer": "Adam",
     "lr": 0.001,
     "batch": 32,
-    "epochs": 40,
+    "epochs": 10,
     "seed": 17,
     "loss": "CrossEntropyLoss on raw logits"
   },
@@ -23,5 +23,5 @@
     "report": ["interior_max_abs_diff", "border_max_abs_diff"]
   },
   "checkpoint": "work/checkpoints/M1_cnn.pt",
-  "notes": "40 эпох на 120 train (4 шага/эпоху) — равный бюджет в паре; 10 эпох дают уровень константы."
+  "notes": "10 эпох на 120 train (4 шага/эпоху) — равный бюджет в паре и лимит задания; итог определяется измерением, а не заранее."
 }

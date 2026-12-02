@@ -1,6 +1,7 @@
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 
@@ -12,14 +13,15 @@ from m2_hog import sobel, sobel_magnitude_angle, hog_lite
 from m3_geometry import (rotation_scale_matrix, make_pair, apply_homography,
                          resize_to_major, reprojection_errors, match_ratio_test,
                          estimate_homography)
-from m4_contrastive import nt_xent_loss, random_shift, macro_precision_at_k
+from m4_contrastive import (nt_xent_loss, random_shift, random_brightness,
+                            positive_pair, macro_precision_at_k)
 from m5_localization import (iou, nms, average_precision_05, mask_to_box,
                             foreground_iou, pixel_accuracy)
 from m6_attention import attention, patchify, permutation_equivariance_check, \
     mean_pool_invariance, position_sensitivity
 from m7_generative import kl_divergence_standard_normal, vae_loss, modes_covered
 from m8_diffusion import (linear_betas, alpha_bars, forward_diffuse, oracle_x0,
-                          direct_moments, radial_power_spectrum)
+                          direct_moments, radial_power_spectrum, reverse_step)
 from m0_perturbations import (apply as apply_pert, seed_for, shift,
                               gaussian_noise, brightness, gaussian_blur,
                               replace_background, erase_animal,
@@ -65,6 +67,13 @@ class ConvTests(unittest.TestCase):
     def test_cnn_parameter_count_reasonable(self):
         model = build_cnn()
         self.assertGreater(count_parameters(model), 0)
+
+    def test_maxpool_control_is_actual_counterexample(self):
+        from pipeline import _spatial_controls
+        result = _spatial_controls()
+        self.assertGreater(result["maxpool_shift1_output_difference"], 0.0)
+        self.assertLess(result["stride2_shift2_interior_max_abs"], 1e-9)
+        self.assertGreater(result["stride2_shift1_vs_integer_shift_max_abs"], 0.0)
 
 
 class HogTests(unittest.TestCase):
@@ -159,6 +168,19 @@ class ContrastiveTests(unittest.TestCase):
         out = random_shift(img, 0.05, np.random.default_rng(5))
         self.assertEqual(out.shape, img.shape)
 
+    def test_positive_pair_one_shift_one_brightness_per_view(self):
+        import m4_contrastive as m4
+        img = np.full((3, 16, 16), 0.5)
+        with mock.patch.object(m4, "random_shift",
+                               side_effect=lambda im, f, rng: im) as m_shift, \
+             mock.patch.object(m4, "random_brightness",
+                               side_effect=lambda im, lo, hi, rng: im) as m_bright:
+            v1, v2 = m4.positive_pair(img, np.random.default_rng(0))
+        self.assertEqual(m_shift.call_count, 2)
+        self.assertEqual(m_bright.call_count, 2)
+        self.assertEqual(v1.shape, img.shape)
+        self.assertEqual(v2.shape, img.shape)
+
     def test_precision_zero_for_zero_query(self):
         q = np.zeros((1, 4))
         g = np.random.default_rng(6).random((10, 4))
@@ -173,6 +195,20 @@ class ContrastiveTests(unittest.TestCase):
         p = macro_precision_at_k(q, [0, 1], g, g_labels, ["qa", "qb"],
                                  [f"g{i}" for i in range(10)], k=5)
         self.assertEqual(p, 1.0)
+
+    def test_precision_ties_break_by_image_id(self):
+        q = np.array([[1.0, 0.0]])
+        g = np.tile([1.0, 0.0], (4, 1))  # все similarity одинаковые
+        g_ids = ["g3", "g2", "g1", "g0"]  # id в обратном порядке индексам
+        g_labels = [1, 1, 0, 0]  # релевантны g0 и g1
+        p = macro_precision_at_k(q, [0], g, g_labels, ["q"], g_ids, k=2)
+        self.assertEqual(p, 1.0)
+
+    def test_precision_self_excluded_before_k(self):
+        q = np.array([[1.0, 0.0]])
+        g = np.array([[1.0, 0.0], [0.0, 1.0]])
+        p = macro_precision_at_k(q, [0], g, [0, 0], ["g0"], ["g0", "g1"], k=1)
+        self.assertEqual(p, 1.0)  # единственный кандидат g1, self "g0" пропущен
 
 
 class LocalizationTests(unittest.TestCase):
@@ -300,6 +336,14 @@ class GenerativeTests(unittest.TestCase):
         self.assertEqual(r["modes_covered"], 2)
         self.assertEqual(r["outside_fraction"], 0.0)
 
+    def test_modes_covered_requires_points_within_radius(self):
+        centers = np.array([[0.0, 0.0], [5.0, 0.0]])
+        near = np.tile([0.05, 0.0], (12, 1))  # внутри radius у центра 0
+        far = np.tile([6.0, 0.0], (12, 1))  # ближе к центру 1, но на 1.0 > radius
+        r = modes_covered(np.vstack([near, far]), centers, radius=0.3, min_points=10)
+        self.assertEqual(r["modes_covered"], 1)
+        self.assertAlmostEqual(r["outside_fraction"], 0.5)
+
 
 class DiffusionTests(unittest.TestCase):
     def test_alpha_bar_decreasing(self):
@@ -331,6 +375,24 @@ class DiffusionTests(unittest.TestCase):
         spec = radial_power_spectrum(img)
         self.assertEqual(len(spec), 46)
         self.assertTrue(np.all(spec >= 0))
+
+    def test_reverse_step_seeded_rng_deterministic(self):
+        betas = linear_betas(20)
+        x_t = np.array([0.4, -0.2])
+        eps = np.array([0.1, 0.3])
+        a = reverse_step(x_t, 10, betas, eps, rng=np.random.default_rng(42))
+        b = reverse_step(x_t, 10, betas, eps, rng=np.random.default_rng(42))
+        np.testing.assert_array_equal(a, b)
+        c = reverse_step(x_t, 10, betas, eps, rng=np.random.default_rng(7))
+        self.assertFalse(np.array_equal(a, c))
+
+    def test_reverse_step_last_step_noiseless(self):
+        betas = linear_betas(20)
+        x_t = np.array([0.4, -0.2])
+        eps = np.array([0.1, 0.3])
+        a = reverse_step(x_t, 1, betas, eps, rng=np.random.default_rng(1))
+        b = reverse_step(x_t, 1, betas, eps, rng=np.random.default_rng(2))
+        np.testing.assert_array_equal(a, b)
 
 
 class PerturbationTests(unittest.TestCase):

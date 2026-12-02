@@ -1,0 +1,45 @@
+{
+  "pixels64-logreg": {
+    "train_steps": 93,
+    "train_examples": 120,
+    "train_seconds": 9.709418850999896,
+    "n_params": 49156,
+    "scaler_state_values": 24576,
+    "checkpoint_bytes": 492728
+  },
+  "hog-lite": {
+    "train_steps": 24,
+    "train_examples": 120,
+    "train_seconds": 0.7582908379999935,
+    "n_params": 7060,
+    "scaler_state_values": 3528,
+    "checkpoint_bytes": 99947
+  },
+  "cnn-supervised-head": {
+    "train_steps": 40,
+    "train_examples": 120,
+    "train_seconds": 0.5297769829999197,
+    "n_params": 6164,
+    "checkpoint_bytes": 28463
+  },
+  "cnn-contrastive-probe": {
+    "train_steps": 40,
+    "train_examples": 120,
+    "train_seconds": 1.1074335040000278,
+    "n_params": 6164,
+    "checkpoint_bytes": 29875,
+    "probe_steps": 140
+  },
+  "clip-zero-shot": {
+    "train_steps": 0,
+    "train_examples": 0,
+    "train_seconds": 0.0,
+    "n_params": 0,
+    "total_params": 151277313,
+    "checkpoint_bytes": 605247071,
+    "checkpoint_reference": "openai/clip-vit-base-patch32",
+    "weight_files": [
+      "pytorch_model.bin"
+    ]
+  }
+}

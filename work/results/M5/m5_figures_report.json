@@ -1,4 +1,17 @@
 {
+  "trimap_mapping": {
+    "1": 1,
+    "2": 0,
+    "3": 255
+  },
+  "n_panels": 4,
+  "panel_ious": [
+    0.880066,
+    0.962437,
+    0.942929,
+    0.737424
+  ],
+  "mean_panel_iou": 0.880714,
   "nms_n_candidates": 5,
   "nms_n_kept": 2,
   "nms_kept": [
@@ -6,5 +19,5 @@
     3
   ],
   "equivariance_agreement": 0.9834756862455726,
-  "shifted_iou_vs_gt": 0.7782004726497205
+  "shifted_iou_vs_gt": 0.8777256237891534
 }

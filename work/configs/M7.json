@@ -5,9 +5,9 @@
     "hidden": 64,
     "latent": 8,
     "optimizer": "Adam",
-    "lr": 0.002,
+    "lr": 0.001,
     "batch": 32,
-    "epochs": 300,
+    "epochs": 15,
     "seed": 17,
     "loss": "0.5*sum((x-x_hat)^2) + beta*KL, mean over batch",
     "betas": [
@@ -25,7 +25,7 @@
     "loss": "non-saturating BCEWithLogits",
     "lr": 0.001,
     "batch": 128,
-    "updates": 1000,
+    "updates": 500,
     "seed": 17
   },
   "modes": {

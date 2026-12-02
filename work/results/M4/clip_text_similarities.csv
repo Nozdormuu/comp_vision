@@ -1,0 +1,25 @@
+split,query_id,outcome,true_class,predicted_class,text_class,text,similarity
+validation,Abyssinian_10,successful,0,0,0,a photo of a Abyssinian,0.27740395069122314
+validation,Abyssinian_10,successful,0,0,1,a photo of a Bengal,0.2550507187843323
+validation,Abyssinian_10,successful,0,0,2,a photo of a beagle,0.1996929943561554
+validation,Abyssinian_10,successful,0,0,3,a photo of a pug,0.18795350193977356
+validation,Abyssinian_105,successful,0,0,0,a photo of a Abyssinian,0.31032827496528625
+validation,Abyssinian_105,successful,0,0,1,a photo of a Bengal,0.2734676003456116
+validation,Abyssinian_105,successful,0,0,2,a photo of a beagle,0.18066959083080292
+validation,Abyssinian_105,successful,0,0,3,a photo of a pug,0.1659851223230362
+validation,Abyssinian_107,successful,0,0,0,a photo of a Abyssinian,0.3328169882297516
+validation,Abyssinian_107,successful,0,0,1,a photo of a Bengal,0.2498192936182022
+validation,Abyssinian_107,successful,0,0,2,a photo of a beagle,0.18959647417068481
+validation,Abyssinian_107,successful,0,0,3,a photo of a pug,0.188918799161911
+validation,Bengal_14,failed,1,0,0,a photo of a Abyssinian,0.34649860858917236
+validation,Bengal_14,failed,1,0,1,a photo of a Bengal,0.3080770671367645
+validation,Bengal_14,failed,1,0,2,a photo of a beagle,0.19449445605278015
+validation,Bengal_14,failed,1,0,3,a photo of a pug,0.16591663658618927
+validation,Bengal_154,failed,1,0,0,a photo of a Abyssinian,0.2827302813529968
+validation,Bengal_154,failed,1,0,1,a photo of a Bengal,0.26777949929237366
+validation,Bengal_154,failed,1,0,2,a photo of a beagle,0.19663813710212708
+validation,Bengal_154,failed,1,0,3,a photo of a pug,0.21933196485042572
+test,Abyssinian_54,failed,0,1,0,a photo of a Abyssinian,0.2907000780105591
+test,Abyssinian_54,failed,0,1,1,a photo of a Bengal,0.29475539922714233
+test,Abyssinian_54,failed,0,1,2,a photo of a beagle,0.21853768825531006
+test,Abyssinian_54,failed,0,1,3,a photo of a pug,0.21879218518733978

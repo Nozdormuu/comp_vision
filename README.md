@@ -73,7 +73,7 @@ python starter/smoke.py --out work/results/smoke
 ```bash
 python -m pip install -r starter/requirements.txt
 python starter/env_check.py --check-imports --out work/results/environment.json
-python -m pip freeze > work/results/requirements-resolved.txt
+python -m pip freeze > requirements-resolved.txt
 python -m jupyter lab starter/00_start.ipynb
 ```
 

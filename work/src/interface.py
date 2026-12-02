@@ -123,15 +123,19 @@ class VisionLab:
     def retrieve(self, image, k=5):
         emb = self._image_embedding([image])[0]
         gallery, ids, labels = self._build_gallery()
+        query_id = Path(image).stem if isinstance(image, (str, Path)) else None
+        keep = np.array([image_id != query_id for image_id in ids])
+        gallery, labels = gallery[keep], labels[keep]
+        ids = list(np.asarray(ids)[keep])
         sims = gallery @ emb
-        order = np.argsort(-sims)[:k]
+        order = np.lexsort((np.asarray(ids), -sims))[:k]
         hits = [{"image_id": ids[j], "label": CLASS_NAMES[int(labels[j])],
                  "score": float(sims[j])} for j in order]
         return {
             "results": hits,
             "method": f"CLIP cosine retrieval (gallery=train, k={k})",
             "limitations": ("поиск по визуальному сходству CLIP; gallery = train-сплит; "
-                            "метрика — precision@k, не гарантирует ту же особь"),
+                            "self по image_id исключён; метрика — precision@k, не гарантирует ту же особь"),
         }
 
     def _load_segmenter(self):

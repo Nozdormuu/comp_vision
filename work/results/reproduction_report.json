@@ -1,5 +1,5 @@
 {
-  "data_root": "C:\\Users\\Danila\\Desktop\\Гордеев\\vision-lab-main\\work\\data\\oxford-iiit-pet",
+  "data_root": "/workspace/comp_vision/work/data/oxford-iiit-pet",
   "mode": "compact",
   "steps_done": [
     "baseline",
@@ -10,15 +10,20 @@
     "m4",
     "clip",
     "m5",
+    "m6",
     "matrix",
+    "atlas",
     "m9",
-    "gen2d"
+    "gen2d",
+    "figures",
+    "smoke",
+    "check"
   ],
   "compare": [
     {
       "metric": "manifest_sha256",
-      "reproduced": "e5866faaa1dba532f8b36c14b21f492e4a61013a086328b95d6c1ce6899cc320",
-      "reference": "e5866faaa1dba532f8b36c14b21f492e4a61013a086328b95d6c1ce6899cc320",
+      "reproduced": "57295f285a53f3b5990b2dd87f7d038af24a3cac6cdc2278283974361c682dfd",
+      "reference": "57295f285a53f3b5990b2dd87f7d038af24a3cac6cdc2278283974361c682dfd",
       "tolerance": "exact",
       "ok": true,
       "diff": ""
@@ -41,16 +46,16 @@
     },
     {
       "metric": "m1_noaug",
-      "reproduced": 0.4,
-      "reference": 0.4,
+      "reproduced": 0.22499999999999998,
+      "reference": 0.22499999999999998,
       "tolerance": 0.1,
       "ok": true,
       "diff": 0.0
     },
     {
       "metric": "m1_shiftaug",
-      "reproduced": 0.375,
-      "reference": 0.375,
+      "reproduced": 0.22499999999999998,
+      "reference": 0.22499999999999998,
       "tolerance": 0.1,
       "ok": true,
       "diff": 0.0
@@ -73,27 +78,27 @@
     },
     {
       "metric": "m3_ratio_inliers",
-      "reproduced": 0.9719554504668058,
-      "reference": 0.9719554504668058,
+      "reproduced": 0.9974868993039319,
+      "reference": 0.9974868993039319,
       "tolerance": 0.02,
       "ok": true,
       "diff": 0.0
     },
     {
       "metric": "m4_probe",
-      "reproduced": 0.35,
+      "reproduced": 0.375,
       "reference": 0.375,
-      "tolerance": 0.12,
+      "tolerance": 0.08,
       "ok": true,
-      "diff": 0.025000000000000022
+      "diff": 0.0
     },
     {
       "metric": "m4_search",
-      "reproduced": 0.30000000000000004,
-      "reference": 0.335,
-      "tolerance": 0.12,
+      "reproduced": 0.29000000000000004,
+      "reference": 0.29000000000000004,
+      "tolerance": 0.06,
       "ok": true,
-      "diff": 0.034999999999999976
+      "diff": 0.0
     },
     {
       "metric": "clip_val",
@@ -107,6 +112,22 @@
       "metric": "clip_test",
       "reproduced": 0.975,
       "reference": 0.975,
+      "tolerance": 0.02,
+      "ok": true,
+      "diff": 0.0
+    },
+    {
+      "metric": "clip_val_search",
+      "reproduced": 0.86,
+      "reference": 0.86,
+      "tolerance": 0.02,
+      "ok": true,
+      "diff": 0.0
+    },
+    {
+      "metric": "clip_test_search",
+      "reproduced": 0.8475,
+      "reference": 0.8475,
       "tolerance": 0.02,
       "ok": true,
       "diff": 0.0
@@ -128,17 +149,73 @@
       "diff": 0.0
     },
     {
+      "metric": "m5_test_iou",
+      "reproduced": 0.9249680014813915,
+      "reference": 0.9249680014813915,
+      "tolerance": 0.03,
+      "ok": true,
+      "diff": 0.0
+    },
+    {
+      "metric": "m6_distill_kl",
+      "reproduced": 0.17314765154848208,
+      "reference": 0.17314765154848208,
+      "tolerance": 0.01,
+      "ok": true,
+      "diff": 0.0
+    },
+    {
+      "metric": "m6_perm_equivariance",
+      "reproduced": 4.440892098500626e-16,
+      "reference": 4.440892098500626e-16,
+      "tolerance": 1e-09,
+      "ok": true,
+      "diff": 0.0
+    },
+    {
+      "metric": "atlas_hog_clean",
+      "reproduced": 0.475,
+      "reference": 0.475,
+      "tolerance": 0.02,
+      "ok": true,
+      "diff": 0.0
+    },
+    {
+      "metric": "atlas_clip_clean",
+      "reproduced": 0.95,
+      "reference": 0.95,
+      "tolerance": 0.02,
+      "ok": true,
+      "diff": 0.0
+    },
+    {
+      "metric": "atlas_clip_blur_L2",
+      "reproduced": 0.75,
+      "reference": 0.75,
+      "tolerance": 0.05,
+      "ok": true,
+      "diff": 0.0
+    },
+    {
       "metric": "m9_effect_pp",
-      "reproduced": -1.1250000000000002,
-      "reference": -1.125,
+      "reproduced": -3.5672514619883042,
+      "reference": -3.5672514619883042,
       "tolerance": 12.0,
       "ok": true,
-      "diff": 2.220446049250313e-16
+      "diff": 0.0
+    },
+    {
+      "metric": "m9_effect_full_pp",
+      "reproduced": -2.9166666666666665,
+      "reference": -2.9166666666666665,
+      "tolerance": 12.0,
+      "ok": true,
+      "diff": 0.0
     },
     {
       "metric": "gen2d_gan_modes",
-      "reproduced": 8,
-      "reference": 8,
+      "reproduced": 2,
+      "reference": 2,
       "tolerance": 0,
       "ok": true,
       "diff": 0.0
@@ -148,6 +225,54 @@
       "reproduced": 8,
       "reference": 8,
       "tolerance": 0,
+      "ok": true,
+      "diff": 0.0
+    },
+    {
+      "metric": "gen2d_gan_outside",
+      "reproduced": 0.932,
+      "reference": 0.932,
+      "tolerance": 0.02,
+      "ok": true,
+      "diff": 0.0
+    },
+    {
+      "metric": "gen2d_ddpm_outside",
+      "reproduced": 0.646,
+      "reference": 0.646,
+      "tolerance": 0.02,
+      "ok": true,
+      "diff": 0.0
+    },
+    {
+      "metric": "vae_beta0_recon_nll",
+      "reproduced": 6.015396595001221,
+      "reference": 6.015396595001221,
+      "tolerance": 0.05,
+      "ok": true,
+      "diff": 0.0
+    },
+    {
+      "metric": "vae_beta1_recon_nll",
+      "reproduced": 6.331934452056885,
+      "reference": 6.331934452056885,
+      "tolerance": 0.05,
+      "ok": true,
+      "diff": 0.0
+    },
+    {
+      "metric": "pca8_recon_nll",
+      "reproduced": 2.0654264913168108,
+      "reference": 2.0654264913168108,
+      "tolerance": 0.01,
+      "ok": true,
+      "diff": 0.0
+    },
+    {
+      "metric": "m8_noisy_floor",
+      "reproduced": 0.0063985269,
+      "reference": 0.0063985269,
+      "tolerance": 0.0001,
       "ok": true,
       "diff": 0.0
     }

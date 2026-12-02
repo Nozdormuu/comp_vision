@@ -21,11 +21,32 @@ def trimap_to_binary(mask):
     return out
 
 
-def load_image(image_path, size=64):
+def load_original_image(image_path):
     with Image.open(image_path) as im:
-        im = im.convert("RGB").resize((size, size), Image.Resampling.BILINEAR)
-        arr = np.asarray(im, dtype=np.float32) / 255.0
+        arr = np.asarray(im.convert("RGB"), dtype=np.float32) / 255.0
     return np.transpose(arr, (2, 0, 1))
+
+
+def preprocess_image(image, size=64):
+    arr = np.asarray(image)
+    if arr.ndim != 3 or arr.shape[0] != 3:
+        raise ValueError("ожидается RGB CHW")
+    hwc = np.clip(np.transpose(arr, (1, 2, 0)), 0.0, 1.0)
+    pil = Image.fromarray((hwc * 255).round().astype(np.uint8))
+    pil = pil.resize((size, size), Image.Resampling.BILINEAR)
+    return np.transpose(np.asarray(pil, dtype=np.float32) / 255.0, (2, 0, 1))
+
+
+def preprocess_trimap(mask, size=64):
+    raw = np.asarray(mask, dtype=np.uint8)
+    if set(np.unique(raw).tolist()) - {1, 2, 3}:
+        raise ValueError("ожидается исходная trimap со значениями 1/2/3")
+    pil = Image.fromarray(raw).resize((size, size), Image.Resampling.NEAREST)
+    return trimap_to_binary(np.asarray(pil, dtype=np.uint8))
+
+
+def load_image(image_path, size=64):
+    return preprocess_image(load_original_image(image_path), size)
 
 
 def load_mask(mask_path, size=64):

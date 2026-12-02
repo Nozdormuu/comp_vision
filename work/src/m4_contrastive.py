@@ -72,7 +72,6 @@ def random_brightness(image, low=0.8, high=1.2, rng=None):
 def positive_pair(image, rng):
     def one_view(img):
         v = random_shift(img, 0.05, rng)
-        v = random_shift(v, 0.05, rng)
         return random_brightness(v, 0.8, 1.2, rng)
     return one_view(image), one_view(image)
 
@@ -91,7 +90,7 @@ def macro_precision_at_k(query_emb, query_labels, gallery_emb, gallery_labels,
             prec = 0.0
         else:
             sims = (g @ q[i]) / (np.linalg.norm(g, axis=1) * qn + 1e-12)
-            order = np.argsort(-sims)
+            order = np.lexsort((np.asarray(gallery_ids), -sims))
             picked = []
             for j in order:
                 if gallery_ids[j] == query_ids[i]:

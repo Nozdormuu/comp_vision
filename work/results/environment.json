@@ -1,14 +1,14 @@
 {
-  "python": "3.15.2",
-  "platform": "Windows-10-10.0.19045-SP0",
+  "python": "3.11.2",
+  "platform": "Linux-7.2.12-orbstack-00394-gbecdd6130068-aarch64-with-glibc2.36",
   "packages": {
-    "numpy": "2.5.5",
-    "pillow": "13.0.0",
+    "numpy": "2.4.6",
+    "pillow": "12.3.0",
     "scikit-learn": "1.9.1",
-    "scikit-image": null,
-    "torch": "2.15.0",
-    "torchvision": "0.29.2",
-    "transformers": "5.24.1",
+    "scikit-image": "0.26.0",
+    "torch": "2.15.0+cpu",
+    "torchvision": "0.29.2+cpu",
+    "transformers": "5.25.0",
     "opencv-python-headless": "5.1.0.95",
     "opencv-python": null
   },
@@ -38,9 +38,7 @@
       "ok": true
     },
     "skimage": {
-      "ok": false,
-      "optional": true,
-      "error": "ModuleNotFoundError: No module named 'skimage'"
+      "ok": true
     }
   },
   "import_check_passed": true
