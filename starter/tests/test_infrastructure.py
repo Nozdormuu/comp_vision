@@ -1,12 +1,17 @@
 import csv
 import json
+from contextlib import ExitStack
 from pathlib import Path
 import pickle
 import tempfile
+import types
 import unittest
+from unittest import mock
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+import reproduce
 import numpy as np
 from make_manifest import build_manifest, write_manifest
 from baseline import run
@@ -153,6 +158,192 @@ class BaselineTests(unittest.TestCase):
         np.testing.assert_array_equal(model.predict(np.stack(restored)),
                                       [int(r["y_pred"]) for r in predictions])
         self.assertEqual(json.loads((self.out / "summary.json").read_text()), summary)
+
+
+class ReproduceFlowTests(unittest.TestCase):
+    """Regression tests for reproduce.py orchestration (mocks + temp dirs only,
+    no dataset downloads and no model weights)."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.fake_root = Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def _run_main(self, argv, run_all_return):
+        ref_dir = self.fake_root / "work" / "reports"
+        ref_dir.mkdir(parents=True)
+        (ref_dir / "reference_results.json").write_text("{}", encoding="utf-8")
+        patches = [
+            mock.patch.object(reproduce, "ROOT", self.fake_root),
+            mock.patch.object(reproduce, "check_deps", return_value=True),
+            mock.patch.object(reproduce, "ensure_data", return_value=True),
+            mock.patch.object(reproduce, "build_manifest", return_value=True),
+            mock.patch.object(reproduce, "run_all", return_value=run_all_return),
+            mock.patch.object(reproduce, "compare",
+                              return_value=[{"metric": "m2_hog", "ok": True}]),
+            mock.patch.object(reproduce, "print_table", return_value=True),
+            mock.patch.object(sys, "argv", ["reproduce.py"] + argv),
+        ]
+        with ExitStack() as stack:
+            for p in patches:
+                stack.enter_context(p)
+            return reproduce.main()
+
+    def _read_report(self):
+        path = self.fake_root / "work" / "results" / "reproduction_report.json"
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    def test_clip_stage_failure_fails_full_run(self):
+        def fake_run(cmd, label):
+            return label != "clip"
+
+        with mock.patch.object(reproduce, "run", side_effect=fake_run), \
+                mock.patch.object(reproduce, "_ensure_clip", return_value=True):
+            done, ok = reproduce.run_all(self.fake_root, "compact", None)
+        self.assertFalse(ok)
+        self.assertNotIn("clip", done)
+        self.assertIn("figures", done)  # поздние обязательные этапы всё равно доходят
+
+    def test_missing_clip_weights_fail_run_without_launching_clip(self):
+        launched = []
+        with mock.patch.object(
+                reproduce, "run",
+                side_effect=lambda cmd, label: launched.append(label) or True), \
+                mock.patch.object(reproduce, "_ensure_clip", return_value=False):
+            done, ok = reproduce.run_all(self.fake_root, "compact", None)
+        self.assertFalse(ok)
+        self.assertNotIn("clip", launched)
+        self.assertNotIn("clip", done)
+
+    def test_ensure_clip_reports_download_failure(self):
+        import inspect
+        self.assertNotIn("skip_run_ok",
+                         inspect.signature(reproduce._ensure_clip).parameters)
+        fake_hub = types.ModuleType("huggingface_hub")
+        with mock.patch.dict(sys.modules, {"huggingface_hub": fake_hub}):
+            self.assertFalse(reproduce._ensure_clip())  # нет snapshot_download
+            fake_hub.snapshot_download = lambda *a, **k: "/cache/clip"
+            self.assertTrue(reproduce._ensure_clip())
+            def boom(*a, **k):
+                raise RuntimeError("offline")
+            fake_hub.snapshot_download = boom
+            self.assertFalse(reproduce._ensure_clip())
+
+    def test_interface_smoke_runs_before_artifact_check(self):
+        launched = []
+        with mock.patch.object(
+                reproduce, "run",
+                side_effect=lambda cmd, label: launched.append(label) or True), \
+                mock.patch.object(reproduce, "_ensure_clip", return_value=True):
+            done, ok = reproduce.run_all(self.fake_root, "compact", None)
+        self.assertTrue(ok)
+        self.assertEqual(launched[-2:], ["smoke", "check"])
+        self.assertEqual(done[-2:], ["smoke", "check"])
+
+    def test_other_stage_failure_still_aborts_run(self):
+        def fake_run(cmd, label):
+            return label != "m2"
+
+        with mock.patch.object(reproduce, "run", side_effect=fake_run), \
+                mock.patch.object(reproduce, "_ensure_clip", return_value=True):
+            done, ok = reproduce.run_all(self.fake_root, "compact", None)
+        self.assertFalse(ok)
+        self.assertNotIn("figures", done)
+
+    def test_strict_returns_1_when_stage_failed_but_compare_passed(self):
+        code = self._run_main(["--strict", "--skip-data"], (["m2"], False))
+        self.assertEqual(code, 1)
+        self.assertFalse(self._read_report()["all_ok"])
+
+    def test_all_ok_false_without_strict_keeps_exit_code_0(self):
+        code = self._run_main(["--skip-data"], (["m2"], False))
+        self.assertEqual(code, 0)
+        self.assertFalse(self._read_report()["all_ok"])
+
+    def test_all_ok_true_only_when_run_and_compare_pass(self):
+        code = self._run_main(["--strict", "--skip-data"], (["m2"], True))
+        self.assertEqual(code, 0)
+        self.assertTrue(self._read_report()["all_ok"])
+
+    def test_partial_compare_reads_only_selected_stage_files(self):
+        results = self.fake_root / "work" / "results"
+        m2 = results / "M2"
+        m2.mkdir(parents=True)
+        (m2 / "hog_report.json").write_text(json.dumps({
+            "hog_lite": {"val_balanced_accuracy": 0.50},
+            "pixels": {"val_balanced_accuracy": 0.40},
+        }), encoding="utf-8")
+        # Файлы НЕвыбранных стадий битые/отсутствуют: любое чтение = провал теста.
+        baseline = results / "baseline"
+        baseline.mkdir(parents=True)
+        (baseline / "summary.json").write_text("not json", encoding="utf-8")
+        ref_path = self.fake_root / "ref.json"
+        ref_path.write_text(json.dumps({"m2_hog": 0.50, "m2_pixels": 0.40}),
+                            encoding="utf-8")
+        with mock.patch.object(reproduce, "ROOT", self.fake_root):
+            rows = reproduce.compare(ref_path, {"m2"})
+        self.assertEqual([r["metric"] for r in rows], ["m2_hog", "m2_pixels"])
+        self.assertTrue(all(r["ok"] for r in rows))
+
+    def test_full_compare_keeps_all_metric_rows(self):
+        results = self.fake_root / "work" / "results"
+        files = {
+            "baseline/summary.json": {"balanced_accuracy": 0.5},
+            "M1/cnn_report.json": {
+                "no_augmentation": {"val_balanced_accuracy": 0.5},
+                "shift_augmentation": {"val_balanced_accuracy": 0.6}},
+            "M2/hog_report.json": {
+                "hog_lite": {"val_balanced_accuracy": 0.5},
+                "pixels": {"val_balanced_accuracy": 0.4}},
+            "M3/geometry_report.json": {
+                "validation_eval": [{"method": "ratio", "mean_inlier_frac": 0.5}]},
+            "M4/contrastive_report.json": {
+                "probe_balanced_accuracy_median": 0.5,
+                "retrieval_precision@5_median": 0.5},
+            "M4/clip_report.json": {
+                "val_balanced_accuracy": 0.5, "test_balanced_accuracy": 0.5},
+            "M5/localization_report.json": {
+                "mean_foreground_iou": 0.5, "ap50_pred": 0.5},
+            "M6/attention_report.json": {
+                "distill_kl": 0.1, "permutation_equivariance_max_abs": 0.0},
+            "matrix/atlas_robustness.json": {
+                "hog-lite": {"clean": 0.5},
+                "clip-zero-shot": {"clean": 0.5, "blur_L2": 0.5}},
+            "M9/final_report.json": {"paired_interval_distorted": {"effect": 0.5}},
+            "M7M8/gen2d_report.json": {
+                "gan": {"modes_covered": 7}, "ddpm": {"modes_covered": 7}},
+        }
+        for rel, payload in files.items():
+            path = results / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(payload), encoding="utf-8")
+        manifests = self.fake_root / "work" / "manifests"
+        manifests.mkdir(parents=True)
+        (manifests / "manifest.json").write_text(
+            json.dumps({"manifest_sha256": "abc123", "n": 48}), encoding="utf-8")
+        ref = {
+            "manifest_sha256": "abc123", "manifest_n": 48,
+            "baseline_balanced_accuracy": 0.5,
+            "m1_noaug": 0.5, "m1_shiftaug": 0.6,
+            "m2_hog": 0.5, "m2_pixels": 0.4,
+            "m3_ratio_inliers": 0.5,
+            "m4_probe": 0.5, "m4_search": 0.5,
+            "clip_val": 0.5, "clip_test": 0.5,
+            "m5_iou": 0.5, "m5_ap50": 0.5,
+            "m6_distill_kl": 0.1, "m6_perm_equivariance": 0.0,
+            "atlas_hog_clean": 0.5, "atlas_clip_clean": 0.5,
+            "atlas_clip_blur_L2": 0.5,
+            "m9_effect_pp": 50.0,
+            "gen2d_gan_modes": 7, "gen2d_ddpm_modes": 7,
+        }
+        ref_path = self.fake_root / "ref.json"
+        ref_path.write_text(json.dumps(ref), encoding="utf-8")
+        with mock.patch.object(reproduce, "ROOT", self.fake_root):
+            rows = reproduce.compare(ref_path)
+        self.assertEqual(len(rows), 22)
+        self.assertTrue(all(r["ok"] for r in rows))
 
 
 if __name__ == "__main__":

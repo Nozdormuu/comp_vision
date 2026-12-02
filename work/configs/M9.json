@@ -15,7 +15,7 @@
     "min_distorted_gain_pp": 5,
     "max_clean_loss_pp": 3
   },
-  "metric": "balanced accuracy, усреднённая по двум уровням внутри фото, затем B-A по seeds",
+  "metric": "парная корректность B-A: уровни усредняются внутри фото, затем seeds; macro по четырём классам на общем eligible-наборе",
   "classes": [
     "Abyssinian",
     "Bengal",
@@ -25,16 +25,14 @@
   "seeds": [
     17,
     29,
-    43,
-    53,
-    61
+    43
   ],
   "budget": {
     "model": "компактный CNN из M1",
     "epochs": 40,
     "batch": 32,
     "optimizer": "Adam lr=1e-3",
-    "runs": 10
+    "runs": 6
   },
   "randomness": {
     "init_and_order": "от seed, одинаковые для пары",
@@ -57,35 +55,16 @@
     "against": "gain < 5 п.п. или clean loss > 3 п.п. при непересекающемся с нулём интервале",
     "insufficient": "интервалы пересекают 0 или в классе <2 независимых фото"
   },
-  "result": {
-    "effect_pp": -1.5,
-    "ci95_pp": [
-      -3.375,
-      0.25
-    ],
-    "effect_full_pp": -1.5,
-    "ci95_full_pp": [
-      -3.375,
-      0.25
-    ],
-    "clean_effect_pp": -1.75,
-    "clean_ci95_pp": [
-      -4.25,
-      0.256
-    ],
-    "per_seed_pp": [
-      2.5,
-      1.25,
-      -10.0,
-      0.0,
-      -1.25
-    ],
-    "excluded_level_fraction": 0.03125,
-    "verdict": "данные не поддерживают гипотезу; интервал пересекает ноль, знак не согласован"
-  },
+  "result_path": "work/results/M9/final_report.json",
+  "protocol_status": "post-test corrective/exploratory; исходная предрегистрация не переписывается",
+  "deviations": [
+    "число seeds приведено к трём парным запускам из задания",
+    "основной набор содержит source_id, eligible на обоих уровнях",
+    "эффект и 95% CI пересчитываются из пообъектных predictions"
+  ],
   "exploratory": [
     "побочные семейства воздействий",
     "CLIP как референс"
   ],
-  "frozen_test": true
+  "frozen_test": false
 }

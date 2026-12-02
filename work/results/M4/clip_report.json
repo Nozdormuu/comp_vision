@@ -9,5 +9,10 @@
     "a photo of a {b}, a type of pet": 0.95
   },
   "n_val": 40,
-  "n_test": 80
+  "n_test": 80,
+  "val_macro_precision@5": 0.86,
+  "test_macro_precision@5": 0.8475,
+  "retrieval_gallery": "all train, clean; only queries are transformed in robustness experiments",
+  "heatmap_query_rule": "3 successful validation by image_id; failed validation then test by image_id until 3; after prompt freeze",
+  "n_heatmap_queries": 6
 }

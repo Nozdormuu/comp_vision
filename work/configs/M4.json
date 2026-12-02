@@ -5,7 +5,7 @@
     "temperature": 0.2,
     "projection_head": "Linear(32,32)-ReLU-Linear(32,16)",
     "encoder": "тот же компактный CNN, что в M1",
-    "epochs": 40,
+    "epochs": 10,
     "batch": 32,
     "gray_fill": 0.5,
     "lr": 0.003

@@ -2,13 +2,88 @@
   "pixels": {
     "dim": 12288,
     "C": 0.1,
-    "val_balanced_accuracy": 0.35
+    "val_balanced_accuracy": 0.35,
+    "extract_seconds_total": 0.0006498740000324688,
+    "extract_seconds_per_image": 5.41561666693724e-06,
+    "confusion_matrix": [
+      [
+        3,
+        4,
+        2,
+        1
+      ],
+      [
+        2,
+        3,
+        2,
+        3
+      ],
+      [
+        1,
+        5,
+        1,
+        3
+      ],
+      [
+        1,
+        1,
+        1,
+        7
+      ]
+    ]
   },
   "hog_lite": {
     "dim": 1764,
     "C": 0.1,
     "val_balanced_accuracy": 0.475,
-    "extract_seconds_total": 1.2120625999523327,
-    "extract_seconds_per_image": 0.010100521666269438
-  }
+    "extract_seconds_total": 0.28232183400007216,
+    "extract_seconds_per_image": 0.0023526819500006013,
+    "confusion_matrix": [
+      [
+        4,
+        2,
+        0,
+        4
+      ],
+      [
+        3,
+        4,
+        1,
+        2
+      ],
+      [
+        0,
+        0,
+        5,
+        5
+      ],
+      [
+        1,
+        1,
+        2,
+        6
+      ]
+    ]
+  },
+  "library_hog_comparison": [
+    {
+      "image_id": "Abyssinian_116",
+      "hog_lite_dim": 1764,
+      "library_dim": 1764,
+      "cosine_diagnostic": 0.8218309398532337
+    },
+    {
+      "image_id": "Abyssinian_100",
+      "hog_lite_dim": 1764,
+      "library_dim": 1764,
+      "cosine_diagnostic": 0.8078721980233539
+    },
+    {
+      "image_id": "Abyssinian_158",
+      "hog_lite_dim": 1764,
+      "library_dim": 1764,
+      "cosine_diagnostic": 0.8135636534876071
+    }
+  ],
+  "library_hog_note": "skimage uses spatial interpolation and L2-Hys; cosine is diagnostic, not expected equality"
 }

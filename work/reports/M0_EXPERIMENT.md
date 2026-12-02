@@ -15,9 +15,10 @@
 
 **После запуска**
 
-- **Конфигурация.** `starter/baseline.py`, C=1, seed 17, manifest hash в `summary.json`.
-- **Результат.** `work/results/baseline/summary.json`: `balanced_accuracy` против `constant_balanced_accuracy`, confusion matrix.
-- **Ошибка/контрпример.** Если на синтетическом демо (`pipeline.py demo`) accuracy подозрительно 1.0 — это синтетика с искусственными признаками, а не Pet.
+- **Конфигурация.** `starter/baseline.py`, C=1, seed 17, manifest hash в `summary.json` (`57295f28…`, полное значение в `work/manifests/manifest.json`).
+- **Результат.** `work/results/baseline/summary.json`: `balanced_accuracy` = **0.350** против `constant_balanced_accuracy` = **0.25**, confusion matrix прилагается. Прогноз подтвердился: baseline выше константы, но ниже 0.5.
+- **Данные.** `work/results/M0/dataset_report.json`: n=240 (train 120 / validation 40 / test 80), batch shapes `[12,3,64,64]` / `[12,64,64]` / `[12]`, хеш изображений сверен, точных дубликатов нет; near-duplicate кандидатов по правилу aHash 16×16 (Hamming ≤ 12) — **0**, кросс-сплит — 0 (`M0/duplicate_candidates.csv` пуст).
+- **Ошибка/контрпример.** Если на синтетическом демо (`pipeline.py demo`) accuracy подозрительно 1.0 — это синтетика с искусственными признаками, а не Pet; её числа не смешиваются с результатами на Pet.
 - **Два объяснения.** (1) сигнал реально слабый на 16×16; (2) нормировка/размер теряют деталь. Следующий опыт — HOG-lite на 64×64 (M2).
 - **Следующий опыт.** Сравнить pixels16 / pixels64 / HOG-lite при одинаковой сетке C.
 - **Отступления.** Нет.

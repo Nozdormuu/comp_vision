@@ -18,7 +18,7 @@
   - `configs/M0..M9.json` — параметры запусков.
   - `manifests/` — `manifest.csv` и sidecar `manifest.json` с хешем.
   - `reports/` — паспорт данных, карточки M0–M9, две карточки статей, отчёт, рецензия.
-  - `tests/test_stages.py` — property-тесты учебных функций.
+  - `tests/test_stages.py`, `test_artifacts.py` — property-тесты учебных функций и сверки артефактов.
   - `results/` — таблицы, пообъектные `predictions.csv`, `atlas.csv`, JSON, `figures/`.
   - `data/` (не в git) — скачанный датасет.
 - `reproduce.py` — воспроизведение одной командой со сверкой с `work/reports/reference_results.json`.
@@ -39,7 +39,7 @@ python -m unittest discover -s starter/tests -v
 # Property-тесты учебных функций (нужны только numpy, pillow, scikit-learn)
 python -m unittest discover -s work/tests -v
 # 2D-стенд M7/M8
-python work/src/pipeline.py gen2d --updates 100
+python work/src/pipeline.py gen2d --gan-updates 100 --ddpm-updates 100
 # Демо без скачивания (синтетика — не сравнивать с Pet)
 python work/src/pipeline.py demo
 ```

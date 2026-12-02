@@ -1,9 +1,29 @@
 {
+  "per_class": 5,
+  "classes_used": "cat+dog -> animal (LR-ASPP COCO_WITH_VOC_LABELS_V1)",
+  "note": "\u0431\u0438\u043d\u0430\u0440\u043d\u0430\u044f \u043b\u043e\u043a\u0430\u043b\u0438\u0437\u0430\u0446\u0438\u044f \u0432\u0438\u0434\u0430, \u043d\u0435 \u0447\u0435\u0442\u044b\u0440\u0451\u0445 \u043f\u043e\u0440\u043e\u0434; \u043c\u043e\u0434\u0435\u043b\u044c \u043d\u0435 U-Net",
+  "splits": {
+    "validation": {
+      "n_images": 20,
+      "mean_foreground_iou": 0.909754618238615,
+      "mean_pixel_accuracy": 0.9722134318268916,
+      "ap50_pred": 0.9449999999999998,
+      "ap50_whole_frame_baseline": 0.27055555555555555,
+      "subset_hash": "f0850b8008f4a524eac9f26208de2733b8efc9fb402b17f4451ae14d63ad16bd"
+    },
+    "test": {
+      "n_images": 20,
+      "mean_foreground_iou": 0.9249680014813915,
+      "mean_pixel_accuracy": 0.9791102507450068,
+      "ap50_pred": 0.81609243697479,
+      "ap50_whole_frame_baseline": 0.4249055038528723,
+      "subset_hash": "a885add75e96732c27833885ce1ae4293447f499fdd3b909524d9652c71a90fd"
+    }
+  },
   "n_images": 20,
   "mean_foreground_iou": 0.909754618238615,
   "mean_pixel_accuracy": 0.9722134318268916,
   "ap50_pred": 0.9449999999999998,
   "ap50_whole_frame_baseline": 0.27055555555555555,
-  "classes_used": "cat+dog -> animal (LR-ASPP COCO_WITH_VOC_LABELS_V1)",
-  "note": "\u0431\u0438\u043d\u0430\u0440\u043d\u0430\u044f \u043b\u043e\u043a\u0430\u043b\u0438\u0437\u0430\u0446\u0438\u044f \u0432\u0438\u0434\u0430, \u043d\u0435 \u0447\u0435\u0442\u044b\u0440\u0451\u0445 \u043f\u043e\u0440\u043e\u0434; \u043c\u043e\u0434\u0435\u043b\u044c \u043d\u0435 U-Net"
+  "subset_hash": "f0850b8008f4a524eac9f26208de2733b8efc9fb402b17f4451ae14d63ad16bd"
 }

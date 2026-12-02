@@ -3,76 +3,68 @@
   "seeds": [
     17,
     29,
-    43,
-    53,
-    61
+    43
   ],
   "epochs": 40,
-  "primary_metric": "paired B-A on distorted (eligible levels averaged within photo), macro over classes",
-  "eligibility_rule": "cropped_object: exclude a level if <90% of foreground area is preserved",
-  "excluded_level_fraction": 0.03125,
-  "excluded_image_fraction": 0.0,
-  "n_sources_main": 80,
+  "protocol_status": "post-test corrective/exploratory; original freeze is not independently evidenced",
+  "primary_metric": "paired B-A, both levels averaged within photo on common eligible source set, macro over classes",
+  "eligibility_rule": "source is eligible only when both levels preserve >=90% foreground",
+  "excluded_level_fraction": 0.04375,
+  "excluded_image_fraction": 0.0625,
+  "n_sources_main": 75,
+  "n_sources_full": 80,
   "per_seed_effects_distorted": [
-    0.025,
-    0.0125,
-    -0.1,
-    0.0,
-    -0.0125
+    0.0197733918128655,
+    -0.007309941520467836,
+    -0.1194809941520468
   ],
   "per_seed_effects_clean": [
-    0.0375,
-    -0.0125,
-    -0.1,
-    0.0,
-    -0.0125
+    0.0125,
+    -0.013888888888888888,
+    -0.12017543859649123
   ],
   "per_seed_effects_distorted_full": [
-    0.025,
-    0.0125,
-    -0.1,
-    0.0,
-    -0.0125
+    0.018750000000000003,
+    -0.00625,
+    -0.1
   ],
   "per_seed_effects_clean_full": [
-    0.0375,
+    0.0125,
     -0.0125,
-    -0.1,
-    0.0,
-    -0.0125
+    -0.1
   ],
   "seed_effect_range_distorted": [
-    -0.1,
-    0.025
+    -0.1194809941520468,
+    0.0197733918128655
   ],
   "sign_consistent_distorted": false,
   "paired_interval_distorted": {
-    "effect": -0.015,
+    "effect": -0.03567251461988304,
     "ci95": [
-      -0.03375,
-      0.0025000000000000022
+      -0.06876522904483429,
+      -0.006515594541910344
     ],
-    "n_sources": 80,
+    "n_sources": 75,
     "n_classes": 4,
     "repeats": 2000,
     "interpretation": "conditional on the trained models; image sampling only"
   },
   "paired_interval_clean": {
-    "effect": -0.0175,
+    "effect": -0.04052144249512671,
     "ci95": [
-      -0.042499999999999996,
-      0.002562499999999661
+      -0.07731542397660819,
+      -0.00045869883040937983
     ],
-    "n_sources": 80,
+    "n_sources": 75,
     "n_classes": 4,
     "repeats": 2000,
     "interpretation": "conditional on the trained models; image sampling only"
   },
   "paired_interval_distorted_full": {
-    "effect": -0.015,
+    "effect": -0.029166666666666667,
     "ci95": [
-      -0.03375,
-      0.0025000000000000022
+      -0.06041666666666666,
+      0.002083333333333331
     ],
     "n_sources": 80,
     "n_classes": 4,
@@ -80,10 +72,10 @@
     "interpretation": "conditional on the trained models; image sampling only"
   },
   "paired_interval_clean_full": {
-    "effect": -0.0175,
+    "effect": -0.03333333333333334,
     "ci95": [
-      -0.042499999999999996,
-      0.002562499999999661
+      -0.07083333333333333,
+      0.004166666666666666
     ],
     "n_sources": 80,
     "n_classes": 4,
@@ -91,24 +83,142 @@
     "interpretation": "conditional on the trained models; image sampling only"
   },
   "macro_effect_per_class_distorted": {
-    "0": 0.025,
-    "1": -0.045000000000000005,
-    "2": 0.005,
-    "3": -0.045
+    "0": 0.03508771929824561,
+    "1": -0.10185185185185186,
+    "2": -0.009259259259259259,
+    "3": -0.06666666666666667
   },
   "macro_effect_per_class_clean": {
-    "0": 0.01,
-    "1": -0.05,
-    "2": 0.01,
-    "3": -0.04
+    "0": 0.017543859649122806,
+    "1": -0.14814814814814814,
+    "2": 0.018518518518518517,
+    "3": -0.05
   },
-  "macro_effect_distorted": -0.015,
-  "macro_effect_clean": -0.0175,
-  "macro_effect_distorted_full": -0.015,
+  "macro_effect_distorted": -0.03567251461988304,
+  "macro_effect_clean": -0.04052144249512671,
+  "macro_effect_distorted_full": -0.029166666666666667,
+  "macro_effect_clean_full": -0.03333333333333334,
   "insufficient_data_note": null,
   "cluster_bootstrap": null,
   "has_clusters": false,
-  "n_sources": 80,
-  "subset_hash": "cfbde1e6f8110bb9619f84f518221a49e67415f1dfe42cc9a15d341ad7bcb0fb",
-  "note": "\u043e\u0441\u043d\u043e\u0432\u043d\u043e\u0439 \u044d\u0444\u0444\u0435\u043a\u0442 B-A \u043d\u0430 eligible-\u043d\u0430\u0431\u043e\u0440\u0435; *_full \u2014 \u0447\u0443\u0432\u0441\u0442\u0432\u0438\u0442\u0435\u043b\u044c\u043d\u043e\u0441\u0442\u044c \u043d\u0430 \u043f\u043e\u043b\u043d\u043e\u043c test; \u043f.\u043f. = *100. \u0418\u043d\u0442\u0435\u0440\u0432\u0430\u043b \u0443\u0441\u043b\u043e\u0432\u0435\u043d \u043d\u0430 \u043e\u0431\u0443\u0447\u0435\u043d\u043d\u044b\u0445 \u043c\u043e\u0434\u0435\u043b\u044f\u0445."
+  "cluster_assignments": {
+    "Abyssinian_51": "series-005",
+    "Abyssinian_66": "series-010",
+    "Abyssinian_45": "series-004",
+    "Abyssinian_201": "series-000",
+    "Abyssinian_30": "series-003",
+    "Abyssinian_69": "series-011",
+    "Abyssinian_99": "series-018",
+    "Abyssinian_72": "series-012",
+    "Abyssinian_219": "series-002",
+    "Abyssinian_97": "series-017",
+    "Abyssinian_86": "series-014",
+    "Abyssinian_65": "series-009",
+    "Abyssinian_9": "series-016",
+    "Abyssinian_56": "series-007",
+    "Abyssinian_207": "series-001",
+    "Abyssinian_89": "series-015",
+    "Abyssinian_75": "series-013",
+    "Abyssinian_58": "series-008",
+    "Abyssinian_54": "series-006",
+    "Bengal_63": "series-027",
+    "Bengal_27": "series-020",
+    "Bengal_193": "series-019",
+    "Bengal_45": "series-024",
+    "Bengal_66": "series-028",
+    "Bengal_74": "series-032",
+    "Bengal_60": "series-026",
+    "Bengal_89": "series-035",
+    "Bengal_38": "series-022",
+    "Bengal_88": "series-034",
+    "Bengal_81": "series-033",
+    "Bengal_31": "series-021",
+    "Bengal_4": "series-023",
+    "Bengal_69": "series-030",
+    "Bengal_67": "series-029",
+    "Bengal_7": "series-031",
+    "Bengal_96": "series-036",
+    "Bengal_52": "series-025",
+    "beagle_34": "series-045",
+    "beagle_87": "series-052",
+    "beagle_3": "series-043",
+    "beagle_29": "series-042",
+    "beagle_48": "series-046",
+    "beagle_196": "series-037",
+    "beagle_30": "series-044",
+    "beagle_27": "series-041",
+    "beagle_8": "series-050",
+    "beagle_50": "series-047",
+    "beagle_89": "series-053",
+    "beagle_76": "series-048",
+    "beagle_20": "series-039",
+    "beagle_97": "series-054",
+    "beagle_199": "series-038",
+    "beagle_86": "series-051",
+    "beagle_203": "series-040",
+    "beagle_78": "series-049",
+    "pug_64": "series-068",
+    "pug_44": "series-063",
+    "pug_195": "series-056",
+    "pug_39": "series-061",
+    "pug_61": "series-067",
+    "pug_58": "series-066",
+    "pug_28": "series-059",
+    "pug_37": "series-060",
+    "pug_7": "series-069",
+    "pug_95": "series-073",
+    "pug_19": "series-055",
+    "pug_99": "series-074",
+    "pug_4": "series-062",
+    "pug_84": "series-070",
+    "pug_56": "series-065",
+    "pug_202": "series-057",
+    "pug_23": "series-058",
+    "pug_48": "series-064",
+    "pug_88": "series-072",
+    "pug_87": "series-071"
+  },
+  "independence_note": "M0 found no near-duplicate candidates under the declared 16x16 aHash rule; unrecognised series remain a limitation",
+  "n_sources": 75,
+  "subset_hash": "961aceb86a2593369f54a550b05bb446bce9214a375be96f74afef9ff1520948",
+  "full_subset_hash": "cfbde1e6f8110bb9619f84f518221a49e67415f1dfe42cc9a15d341ad7bcb0fb",
+  "training": [
+    {
+      "seed": 17,
+      "condition": "A",
+      "updates": 160,
+      "train_seconds": 1.9383659959999022
+    },
+    {
+      "seed": 17,
+      "condition": "B",
+      "updates": 160,
+      "train_seconds": 2.102644441998791
+    },
+    {
+      "seed": 29,
+      "condition": "A",
+      "updates": 160,
+      "train_seconds": 2.0147315939991586
+    },
+    {
+      "seed": 29,
+      "condition": "B",
+      "updates": 160,
+      "train_seconds": 2.0843468560015026
+    },
+    {
+      "seed": 43,
+      "condition": "A",
+      "updates": 160,
+      "train_seconds": 1.9501356409973596
+    },
+    {
+      "seed": 43,
+      "condition": "B",
+      "updates": 160,
+      "train_seconds": 2.1071872599979997
+    }
+  ],
+  "note": "\u043e\u0441\u043d\u043e\u0432\u043d\u043e\u0439 \u044d\u0444\u0444\u0435\u043a\u0442 B-A \u043d\u0430 \u043e\u0431\u0449\u0435\u043c eligible source-\u043d\u0430\u0431\u043e\u0440\u0435; *_full \u2014 \u0447\u0443\u0432\u0441\u0442\u0432\u0438\u0442\u0435\u043b\u044c\u043d\u043e\u0441\u0442\u044c \u043d\u0430 \u043f\u043e\u043b\u043d\u043e\u043c test; \u043f.\u043f. = *100; \u0438\u043d\u0442\u0435\u0440\u0432\u0430\u043b \u0443\u0441\u043b\u043e\u0432\u0435\u043d \u043d\u0430 \u0442\u0440\u0451\u0445 \u043e\u0431\u0443\u0447\u0435\u043d\u043d\u044b\u0445 \u043f\u0430\u0440\u0430\u0445"
 }

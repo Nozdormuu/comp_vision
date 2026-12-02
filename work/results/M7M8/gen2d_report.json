@@ -1,14 +1,29 @@
 {
   "gan": {
-    "modes_covered": 8,
+    "modes_covered": 2,
     "n_modes": 8,
-    "outside_fraction": 0.692
+    "outside_fraction": 0.932
   },
   "ddpm": {
     "modes_covered": 8,
     "n_modes": 8,
     "outside_fraction": 0.646
   },
-  "updates": 1000,
-  "ddpm_final_alpha_bar": 0.005618761019373728
+  "updates": {
+    "gan": 500,
+    "ddpm": 1000
+  },
+  "ddpm_final_alpha_bar": 0.005618761019373728,
+  "model_parameters": {
+    "gan_generator": 4482,
+    "gan_discriminator": 4417,
+    "ddpm_epsilon_net": 4546
+  },
+  "network_calls_per_generation": {
+    "gan": 1,
+    "ddpm": 100
+  },
+  "n_generated": 1000,
+  "mode_radius": 0.3,
+  "mode_min_points": 10
 }

@@ -11,7 +11,7 @@
   ],
   "matching": {
     "ratio_thresholds": [0.6, 0.75, 0.9],
-    "frozen_ratio": 0.75,
+    "select_on": "train_stand",
     "ransac_px": 3.0,
     "inlier_tol_px": 3.0
   },

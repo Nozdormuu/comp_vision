@@ -100,11 +100,10 @@ def modes_covered(samples, centers, radius=0.3, min_points=10):
     samples = np.asarray(samples, dtype=np.float64)
     centers = np.asarray(centers, dtype=np.float64)
     dists = np.sqrt(((samples[:, None, :] - centers[None, :, :]) ** 2).sum(axis=2))
-    nearest = dists.argmin(axis=1)
     min_d = dists.min(axis=1)
     covered = []
     for c in range(len(centers)):
-        covered.append(int((nearest == c).sum()) >= min_points)
+        covered.append(int((dists[:, c] <= radius).sum()) >= min_points)
     outside = float((min_d > radius).mean())
     return {"modes_covered": int(sum(covered)), "n_modes": len(centers),
             "outside_fraction": outside}

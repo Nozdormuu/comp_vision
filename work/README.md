@@ -54,30 +54,34 @@ docker run --rm -v "$PWD/out/results:/app/work/results" \
   - `m8_diffusion.py` — прямой/обратный DDPM, моменты, сеть epsilon, радиальный спектр.
   - `train_utils.py` — seed, батчи, метрики, время инференса.
   - `synth_pet.py` — синтетический набор в раскладке Pet (для проверки конвейера без скачивания).
+  - `check_artifacts.py` — сверка JSON/CSV/config без обучения.
   - `pipeline.py` — драйвер этапов M0/M1/M2/M3/M4/M5/M6/M9, атлас и 2D-стенд M7/M8, полное демо.
-- `configs/` — параметры запусков `M0..M9.json`.
+- `configs/` — параметры запусков `M0..M9.json` (бюджеты: M1/M4 — 10 эпох, VAE — 15 эпох, GAN — 500 обновлений, DDPM — 1000, M9 — 40 эпох × 6 запусков).
 - `notebooks/` — ноутбуки этапов. `interface_demo.ipynb` запускает `classify/retrieve/localize`.
 - `manifests/` — `manifest.csv` и `manifest.json` (sidecar с хешем).
 - `reports/` — паспорт данных, карточки экспериментов M0–M8, предрегистрация M9, две карточки статей, журнал ИИ, рецензия, отчёт.
-- `tests/` — `test_stages.py`: проверки свойств учебных функций (запускаются без датасета).
-- `results/` — небольшие таблицы, предсказания, `atlas.csv`, `time_log.csv`.
+- `tests/` — `test_stages.py`, `test_artifacts.py`: проверки свойств учебных функций и артефактов (запускаются без датасета).
+- `results/` — небольшие таблицы, предсказания, `atlas.csv`, `time_log.csv`, `interface_smoke.json` (сохранённый пример ответа интерфейса). Зафиксированные версии окружения — в корневом `requirements-resolved.txt`.
 
 ## Быстрая проверка (без датасета и без GPU)
 
 Из корня репозитория:
 
 ```bash
-python -m unittest discover -s starter/tests -v      # инфраструктура
-python -m unittest discover -s work/tests -v         # свойства учебных функций
-python work/src/pipeline.py gen2d --updates 100      # 2D-стенд M7/M8
+python -m unittest discover -s starter/tests -v      # инфраструктура, 23 теста
+python -m unittest discover -s work/tests -v         # свойства учебных функций, 83 теста
+python work/src/pipeline.py gen2d --gan-updates 500 --ddpm-updates 1000  # 2D-стенд M7/M8
+python work/src/check_artifacts.py                   # сверка JSON/CSV/config без обучения
 ```
 
-Только `numpy`, `pillow`, `scikit-learn` нужны для тестов; torch — для `pipeline.py`.
+Только `numpy`, `pillow`, `scikit-learn` нужны для большинства тестов; torch — для `pipeline.py`
+(3 теста в `work/tests` импортируют torch/cv2 и требуют полного окружения). Статус последней
+сверки артефактов — `work/results/artifact_check.json`.
 
 ## Полный запуск на Pet
 
 ```bash
-# 1. Данные и manifest (compact полноценен на 100 баллов)
+# 1. Данные и manifest (compact — основной протокол)
 python starter/make_manifest.py --data-root work/data/oxford-iiit-pet \
     --mode compact --out work/manifests/manifest.csv
 
@@ -89,19 +93,23 @@ python work/src/pipeline.py m3     --data-root work/data/oxford-iiit-pet   # SIF
 python work/src/pipeline.py m4     --data-root work/data/oxford-iiit-pet   # контрастивный
 python work/src/pipeline.py clip   --data-root work/data/oxford-iiit-pet   # CLIP zero-shot
 python work/src/pipeline.py m5     --data-root work/data/oxford-iiit-pet   # LR-ASPP
+python work/src/pipeline.py m6                                                   # attention
 python work/src/pipeline.py matrix --data-root work/data/oxford-iiit-pet   # 5 воздействий (CNN)
 python work/src/pipeline.py atlas  --data-root work/data/oxford-iiit-pet   # 5 представлений × 5 воздействий
-python work/src/pipeline.py m9     --data-root work/data/oxford-iiit-pet   # финал, 5 seed
-python work/src/pipeline.py gen2d  --updates 1000                          # GAN/DDPM
+python work/src/pipeline.py m9     --data-root work/data/oxford-iiit-pet   # 3 seed, post-test exploratory
+python work/src/pipeline.py gen2d  --gan-updates 500 --ddpm-updates 1000   # GAN/DDPM
 python work/src/make_figures.py    --data-root work/data/oxford-iiit-pet   # все панели/кривые
+python work/src/pipeline.py smoke  --data-root work/data/oxford-iiit-pet   # интерфейс → JSON
+python work/src/check_artifacts.py                                             # финальная сверка
 ```
 
 Результаты уже посчитаны и лежат в `work/results/` (см. `atlas.csv`, `M*/`). Визуальные
 артефакты — в `work/results/figures/`: `m1_curves`, `m2_sobel_canny`, `m3_matches`,
-`m5_panels`, `m5_equivariance`, `m6_stft`, `m7_reconstruction`, `m7_prior_samples`,
-`atlas_representations`, `atlas_matrix` (5×5), `robustness_matrix`, `m9_effects`. CLIP читается
-из локального кэша (`local_files_only`), потому что SSL к HuggingFace на этой машине нестабилен;
-веса предварительно скачиваются `huggingface_hub`.
+`m4_clip_heatmap`, `m5_panels`, `m5_equivariance`, `m6_stft`, `m7_reconstruction`,
+`m7_prior_samples`, `m7_interpolations`, `m7m8_gen2d_scatter`, `m8_spectra`, `m8_ddpm_trajectories`,
+`atlas_representations`, `atlas_matrix` (5×5 на matched n=20), `robustness_matrix`, `m9_effects`.
+CLIP читается из локального кэша (`local_files_only`), потому что SSL к HuggingFace на этой машине
+нестабилен; веса предварительно скачиваются `huggingface_hub`.
 
 ## Фактические результаты (compact, validation)
 
@@ -109,18 +117,21 @@ python work/src/make_figures.py    --data-root work/data/oxford-iiit-pet   # в�
 |---|---|---|
 | constant / pixels16 | 0.25 / 0.35 | контроль и baseline |
 | HOG-lite | 0.475 | признак 1764 |
-| supervised CNN | 0.400 | 40 эпох |
-| contrastive CNN | 0.375 (поиск 0.335) | медиана 7 seed, коллапса нет |
-| CLIP zero-shot | 0.95 val / 0.975 test | шаблон по validation |
+| supervised CNN | 0.225 | 10 эпох, уровень константы (overfit-8 = 1.0) |
+| contrastive CNN | 0.375 (поиск 0.290) | медиана 7 seed, коллапса нет |
+| CLIP zero-shot | 0.95 val / 0.975 test | шаблон по validation; поиск 0.86 / 0.8475 |
 
-Локализация LR-ASPP: foreground IoU 0.91, AP@0.5 0.945 (baseline 0.27). Геометрия SIFT
-(validation-eval, ratio=0.6 выбран на train-стенде): inliers 0.56 → 0.997 → 1.0
-(nearest → ratio → ratio+RANSAC). M9 (5 seed, eligible-набор с правилом `cropped_object`,
-исключено 3.1% уровней): эффект сдвиг-аугментации −1.5 п.п., CI [−3.4, +0.3]; на полном
-test −1.5 п.п., CI [−3.4, +0.3] — гипотеза **не подтверждена** (отрицательный
-результат). Полная матрица 5 представлений × 5 воздействий (clean + 2 уровня × 5 семейств) —
-`work/results/matrix/atlas_robustness.json` и `atlas_representations.csv`; для CLIP — фиксированная
-подвыборка 5 фото на класс, остальные на полном validation.
+Локализация LR-ASPP: foreground IoU 0.910 val / 0.925 test, AP@0.5 0.945 val (baseline 0.27).
+Геометрия SIFT (validation-eval, ratio=0.6 выбран на train-стенде): inliers 0.56 → 0.997 → 1.0
+(nearest → ratio → ratio+RANSAC). M9 (post-test corrective/exploratory; seeds 17/29/43, по 40
+эпох, 6 запусков, общий eligible-набор 75 из 80): эффект сдвиг-аугментации −3.57 п.п., 95% CI
+[−6.88, −0.65]; на clean −4.05 п.п., CI [−7.73, −0.05]; на полном test (чувствительность)
+−2.92 п.п., CI [−6.04, +0.21]; знаки по seeds не согласованы. Текущие данные противоречат
+практической гипотезе, но вывод exploratory, не confirmatory. Полная матрица 5 представлений × 5
+воздействий — `work/results/matrix/atlas_robustness.json` и `atlas_representations.csv` (широкие
+таблицы, n=40); тепловая карта `atlas_matrix.png` — на общем CLIP-matched подмножестве (5 фото на
+класс, n=20, `matrix/atlas_clip_matched.json`) для всех методов; wide и matched значения не
+смешивать.
 
 ## Демонстрационный прогон без скачивания
 
@@ -132,11 +143,11 @@ python work/src/pipeline.py demo
 
 ## Проверки и допущения
 
-- Все учебные функции проверены на простых массивах (`work/tests/test_stages.py`), а не только сравнением с библиотекой.
+- Все учебные функции проверены на простых массивах (`work/tests/`), а не только сравнением с библиотекой.
 - Воздействия детерминированы: seed считается из `image_id`, вида и уровня, повтор даёт те же варианты.
 - `source_id == image_id`; один `source_id` — одно независимое фото; при сериях близких кадров нужен cluster bootstrap.
-- Test не трогается до предрегистрации M9; режим и правила основной проверки после этого не меняются.
+- Test не трогается до фиксации протокола M9; фактический анализ M9 выполнен как post-test corrective/exploratory и помечен так в `M9/final_report.json` и отчёте.
 
 ## Ограничения среды
 
-На машине с Python 3.15 без колёс `opencv-python`/`scikit-image` части M3 (SIFT/RANSAC/Canny) импортируют `cv2` лениво и требуют установки OpenCV; без него запускайте M3 в отдельной среде или Colab. `numpy`, Pillow, scikit-learn и torch здесь работают.
+На машине с Python 3.15 без колёс `opencv-python`/`scikit-image` части M3 (SIFT/RANSAC/Canny) импортируют `cv2` лениво и требуют установки OpenCV; без него запускайте M3 в отдельной среде или Colab. `numpy`, Pillow, scikit-learn и torch здесь работают. Зафиксированные версии окружения — `requirements-resolved.txt`.

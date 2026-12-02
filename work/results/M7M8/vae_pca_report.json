@@ -1,12 +1,21 @@
 {
   "config": {
-    "epochs": 300,
-    "lr": 0.002,
+    "epochs": 15,
+    "lr": 0.001,
+    "batch": 32,
+    "optimizer": "Adam",
     "latent": 8,
-    "image": "16x16 grayscale"
+    "hidden": 64,
+    "image": "16x16 grayscale",
+    "seed": 17,
+    "loss": "0.5*sum((x-x_hat)^2) + beta*KL, mean over batch"
   },
-  "vae_beta0_recon_nll": 2.8652703762054443,
-  "vae_beta1_recon_nll": 5.230633735656738,
+  "vae_beta0_recon_nll": 6.015396595001221,
+  "vae_beta1_recon_nll": 6.331934452056885,
   "pca8_recon_nll": 2.0654264913168108,
-  "note": "при равном бюджете 300 эпох VAE beta=0 близок к PCA-8; разрыв в прошлом отчёте был из-за 15 эпох (недообучение)"
+  "figures": [
+    "m7_reconstruction.png",
+    "m7_interpolations.png",
+    "m7_prior_samples.png"
+  ]
 }
