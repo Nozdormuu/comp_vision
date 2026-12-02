@@ -112,6 +112,13 @@ class BaselineTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Manifest hash mismatch"):
             run(self.root, self.manifest, self.out)
 
+    def test_crlf_checkout_matches_lf_sidecar(self):
+        data = self.manifest.read_bytes().replace(b"\r\n", b"\n")
+        self.manifest.write_bytes(data.replace(b"\n", b"\r\n"))
+        summary = run(self.root, self.manifest, self.out)
+        metadata = json.loads(self.manifest.with_suffix(".json").read_text(encoding="utf-8"))
+        self.assertEqual(summary["manifest_sha256"], metadata["manifest_sha256"])
+
     def test_rejects_renamed_duplicate_image(self):
         first = self.rows[0]
         other = next(r for r in self.rows if r["split"] == "validation")

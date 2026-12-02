@@ -336,7 +336,7 @@ in-batch варианту, а выводы про «силу лосса» огр
 `work/manifests/manifest.json`. 2D-стенд: `python work/src/pipeline.py gen2d --gan-updates 500
 --ddpm-updates 1000`. Панели и кривые: `python work/src/make_figures.py --data-root
 work/data/oxford-iiit-pet`. Сверка артефактов без обучения: `python work/src/check_artifacts.py`
-(текущий статус — `work/results/artifact_check.json`, ok). Тесты: 83 в `work/tests/` и 23 в
+(текущий статус — `work/results/artifact_check.json`, ok). Тесты: 84 в `work/tests/` и 24 в
 `starter/tests/` (в окружении проекта проходят; 3 теста требуют torch/cv2). Зафиксированные
 версии — корневой `requirements-resolved.txt`.
 

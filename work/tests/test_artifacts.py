@@ -1,3 +1,5 @@
+import hashlib
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -22,6 +24,17 @@ def prediction(image_id, class_id, y_pred, seed=17, condition="A", level=1,
 
 
 class ArtifactTests(unittest.TestCase):
+    def test_manifest_sidecar_accepts_crlf(self):
+        from m0_dataset import manifest_matches_sidecar
+        with TemporaryDirectory() as tmp:
+            manifest = Path(tmp) / "manifest.csv"
+            manifest.write_bytes(b"image_id,split\ncat_1,train\n")
+            digest = hashlib.sha256(manifest.read_bytes()).hexdigest()
+            manifest.with_suffix(".json").write_text(
+                json.dumps({"manifest_sha256": digest}), encoding="utf-8")
+            manifest.write_bytes(manifest.read_bytes().replace(b"\n", b"\r\n"))
+            self.assertTrue(manifest_matches_sidecar(manifest))
+
     def test_prediction_metric_is_balanced_and_eligible_only(self):
         rows = [prediction(f"{class_id}-{index}", class_id,
                            class_id if index == 0 else (class_id + 1) % 4)

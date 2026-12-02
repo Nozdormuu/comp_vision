@@ -68,8 +68,8 @@ docker run --rm -v "$PWD/out/results:/app/work/results" \
 Из корня репозитория:
 
 ```bash
-python -m unittest discover -s starter/tests -v      # инфраструктура, 23 теста
-python -m unittest discover -s work/tests -v         # свойства учебных функций, 83 теста
+python -m unittest discover -s starter/tests -v      # инфраструктура, 24 теста
+python -m unittest discover -s work/tests -v         # свойства учебных функций, 84 теста
 python work/src/pipeline.py gen2d --gan-updates 500 --ddpm-updates 1000  # 2D-стенд M7/M8
 python work/src/check_artifacts.py                   # сверка JSON/CSV/config без обучения
 ```

@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 RESULTS = ROOT / "work" / "results"
 sys.path.insert(0, str(ROOT / "starter"))
 
-from common import sha256_file
+from common import sha256_manifest
 
 
 def _flag(value):
@@ -268,7 +268,7 @@ def check_all(root=ROOT):
 
     manifest = root / "work" / "manifests" / "manifest.csv"
     sidecar = _read_json(manifest.with_suffix(".json"))
-    if sidecar.get("manifest_sha256") != sha256_file(manifest):
+    if sidecar.get("manifest_sha256") != sha256_manifest(manifest):
         errors.append("manifest: sidecar hash не совпадает")
     m0 = _read_json(results / "M0" / "dataset_report.json")
     if not m0.get("sidecar_ok") or not m0.get("image_hash_verified"):

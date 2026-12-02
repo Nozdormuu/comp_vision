@@ -24,7 +24,7 @@ try:
 except ImportError:
     pass
 
-from common import read_manifest, subset_hash, sha256_file
+from common import read_manifest, subset_hash, sha256_file, sha256_manifest
 
 
 def _rows_by_split(rows, split):
@@ -137,7 +137,7 @@ def stage_m0(data_root, mode="compact"):
         "n_total": len(rows),
         "sizes": {s: len(_rows_by_split(rows, s)) for s in ("train", "validation", "test")},
         "batch_shapes": shapes,
-        "manifest_sha256": sha256_file(MANIFEST),
+        "manifest_sha256": sha256_manifest(MANIFEST),
         "sidecar_ok": manifest_matches_sidecar(MANIFEST),
         "subset_hash": subset_hash(r["source_id"] for r in rows),
         "image_hash_verified": True,

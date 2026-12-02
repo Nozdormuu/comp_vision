@@ -18,6 +18,11 @@ def digest(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def manifest_digest(path):
+    data = Path(path).read_bytes().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+    return hashlib.sha256(data).hexdigest()
+
+
 def read_list(path):
     ids = []
     for line in Path(path).read_text(encoding="utf-8").splitlines():
@@ -130,7 +135,7 @@ def write_manifest(rows, path, metadata):
     writer.writeheader()
     writer.writerows(rows)
     path.write_text(out.getvalue(), encoding="utf-8")
-    sidecar = {**metadata, "manifest_sha256": digest(path), "n": len(rows)}
+    sidecar = {**metadata, "manifest_sha256": manifest_digest(path), "n": len(rows)}
     path.with_suffix(".json").write_text(json.dumps(sidecar, indent=2) + "\n", encoding="utf-8")
     return sidecar
 

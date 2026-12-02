@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-from common import read_manifest, sha256_file, subset_hash
+from common import read_manifest, sha256_file, sha256_manifest, subset_hash
 
 ROOT = Path(__file__).resolve().parents[2]
 RESULTS = ROOT / "work" / "results"
@@ -178,7 +178,7 @@ def run_atlas(data_root, seed=17):
     manifest_rows = read_manifest(MANIFEST)
     mode = json.loads(MANIFEST.with_suffix(".json").read_text(encoding="utf-8"))["mode"]
     clip_per_class = {"compact": 5, "standard": 10}[mode]
-    manifest_hash = sha256_file(MANIFEST)
+    manifest_hash = sha256_manifest(MANIFEST)
     train = PetDataset(data_root, MANIFEST, "train", verify_hash=True)
     validation = PetDataset(data_root, MANIFEST, "validation")
     xtr = np.stack([train[index]["image"] for index in range(len(train))])

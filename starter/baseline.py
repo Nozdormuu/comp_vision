@@ -14,14 +14,14 @@ from sklearn.metrics import balanced_accuracy_score, confusion_matrix
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from make_manifest import digest, validate_manifest
+from make_manifest import manifest_digest, validate_manifest
 
 
 def run(data_root, manifest, out, split="validation"):
     root, out, manifest = Path(data_root), Path(out), Path(manifest)
     if split not in ("validation", "test"):
         raise ValueError("Evaluation split must be validation or test")
-    manifest_sha256 = digest(manifest)
+    manifest_sha256 = manifest_digest(manifest)
     sidecar = manifest.with_suffix(".json")
     if sidecar.exists():
         metadata = json.loads(sidecar.read_text(encoding="utf-8"))

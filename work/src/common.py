@@ -15,6 +15,11 @@ def sha256_file(path):
     return h.hexdigest()
 
 
+def sha256_manifest(path):
+    data = Path(path).read_bytes().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+    return hashlib.sha256(data).hexdigest()
+
+
 def sha256_text(text):
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 

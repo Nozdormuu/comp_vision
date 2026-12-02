@@ -1,7 +1,7 @@
 import numpy as np
 from PIL import Image
 
-from common import read_manifest, read_sidecar, sha256_file
+from common import read_manifest, read_sidecar, sha256_file, sha256_manifest
 
 IGNORE = 255
 
@@ -127,4 +127,4 @@ def manifest_matches_sidecar(manifest_path):
     meta = read_sidecar(manifest_path)
     if meta is None:
         return True
-    return meta.get("manifest_sha256") == sha256_file(manifest_path)
+    return meta.get("manifest_sha256") == sha256_manifest(manifest_path)
